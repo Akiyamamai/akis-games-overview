@@ -743,7 +743,8 @@
       const q = state.search.trim().toLowerCase();
       const filtered = FOODS.filter(f => {
         if (state.biome !== 'All' && f.biome !== state.biome) return false;
-        if (state.type !== 'All' && f.type !== state.type) return false;
+        // Eitr shows every food that gives eitr, also when its main stat is another one (like Oatmeal)
+        if (state.type !== 'All' && f.type !== state.type && !(state.type === 'Eitr' && f.eitr > 0)) return false;
         if (q) {
           const haystack = `${f.name} ${f.biome} ${f.type} ${f.ingredients}`.toLowerCase();
           if (!haystack.includes(q)) return false;
