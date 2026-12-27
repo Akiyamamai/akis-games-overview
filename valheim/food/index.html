@@ -243,11 +243,13 @@
 
     <!-- Highest foods: health, stamina and eitr side by side (Hidden by default) -->
     <div id="bestViewContainer" class="hidden">
+      <p class="text-xs text-slate-400 mb-2">You can eat three foods at once. <a href="#mixes" class="underline underline-offset-2 text-valheim-gold hover:text-amber-200" id="toMixes">See the best mixes of three</a></p>
       <div id="bestColumns" class="grid grid-cols-3 gap-1.5 sm:gap-3 items-start"></div>
       <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
         <p class="text-[11px] text-slate-400">Click a food for its recipe. Pick a biome to see the best you can make up to that point.</p>
         <button id="btnBestAll" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-valheim-panel text-slate-300 border border-valheim-border hover:text-white transition"></button>
       </div>
+      <section id="bestMixes" class="mt-5 scroll-mt-40"></section>
     </div>
 
     <!-- Empty State -->
@@ -262,7 +264,7 @@
   </main>
 
   <footer class="max-w-[1600px] w-full mx-auto px-4 py-2 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 border-t border-valheim-border/40">
-    <span>Made by Akiyamamai • Updated 27 Dec 2026 • Food data from the <a class="underline hover:text-slate-300" href="https://valheim.weirdgloop.org/w/Food">Valheim Wiki</a> (<a class="underline hover:text-slate-300" href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>) • Food images © Iron Gate • Unofficial fan page, not affiliated with Iron Gate</span>
+    <span>Made by Akiyamamai • Updated 28 Dec 2026 • Food data from the <a class="underline hover:text-slate-300" href="https://valheim.weirdgloop.org/w/Food">Valheim Wiki</a> (<a class="underline hover:text-slate-300" href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>) • Food images © Iron Gate • Unofficial fan page, not affiliated with Iron Gate</span>
     <span>Tip: Combine 2 Health + 1 Stamina for melee, or 2 Eitr + 1 Health/Stamina for Mistlands/Ashlands/Deep North magic.</span>
   </footer>
 
@@ -789,6 +791,28 @@
       { key: 'eitr', label: 'Eitr', text: 'text-sky-300', head: 'border-sky-500/50 bg-sky-500/10' }
     ];
     const BEST_TOP = 10;
+    // Each entry is one food: the highest one left for that stat ('total' = all three stats added up).
+    const MIXES = [
+      ['Best overall', 'total', 'total', 'total'], ['Most health', 'hp', 'hp', 'hp'], ['Most stamina', 'stamina', 'stamina', 'stamina'],
+      ['Health + stamina', 'hp', 'hp', 'stamina'], ['Stamina + health', 'stamina', 'stamina', 'hp'],
+      ['Most eitr', 'eitr', 'eitr', 'eitr'], ['Eitr + stamina', 'eitr', 'eitr', 'stamina'], ['Eitr + health', 'eitr', 'eitr', 'hp']
+    ];
+
+    function renderMixes(pool, total) {
+      const value = (f, k) => k === 'total' ? total(f) : f[k];
+      const list = MIXES.filter(m => m[1] !== 'eitr' || pool.filter(f => f.type === 'Eitr').length > 2);
+      document.getElementById('bestMixes').innerHTML = `<h2 class="font-nordic text-base font-bold text-valheim-gold">Best mixes of three</h2>
+        <p class="text-xs text-slate-400 mb-2">${state.biome === 'All' ? 'With every food in the game.' : `With everything up to ${state.biome}.`} The numbers are what the three give together.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">${list.map(([title, ...keys]) => {
+          const eat = [];
+          for (const k of keys) eat.push(pool.filter(f => !eat.includes(f)).sort((a, b) => value(b, k) - value(a, k) || total(b) - total(a) || b.duration - a.duration || a.name.localeCompare(b.name))[0]);
+          return `<div class="rounded-xl border border-valheim-border bg-valheim-panel p-3"><h3 class="text-sm font-semibold text-slate-100">${title}</h3>
+            <p class="text-xs font-semibold tabular-nums flex flex-wrap gap-x-2 mb-1.5">${BEST_COLUMNS.map(c => [c, eat.reduce((n, f) => n + f[c.key], 0)]).filter(x => x[1]).map(([c, n]) => `<span class="${c.text}">${n} ${c.label.toLowerCase()}</span>`).join('')}</p>
+            <ul class="flex flex-col gap-1">${eat.map(f => `<li class="flex items-center gap-2 text-xs text-slate-300">${foodIcon(f, 'w-6 h-6')}<span>${f.name}</span></li>`).join('')}</ul></div>`;
+        }).join('')}</div>`;
+    }
+
+    document.getElementById('toMixes').onclick = e => { e.preventDefault(); document.getElementById('bestMixes').scrollIntoView({ behavior: 'smooth' }); };
 
     function renderBest() {
       const q = state.search.trim().toLowerCase();
@@ -827,6 +851,9 @@
             </div>
           </section>`;
       }).join('');
+
+      document.getElementById('bestMixes').style.display = document.getElementById('toMixes').parentElement.style.display = q ? 'none' : '';
+      if (!q) renderMixes(pool, total);
 
       visibleCountEl.textContent = shown.size;
       btnBestAll.textContent = state.bestAll ? `Show top ${BEST_TOP}` : 'Show all';
