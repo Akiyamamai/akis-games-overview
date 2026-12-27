@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Every Valheim food and its recipe, from Meadows to Deep North. Search, filter and sort by health, stamina and eitr." />
+  <title>Valheim Food Reference — Compact Guide</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel for subtle Nordic header accents -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            nordic: ['Cinzel', 'serif'],
+          },
+          colors: {
+            valheim: {
+              bg: '#0f1216',
+              panel: '#171c22',
+              row: '#1c222a',
+              hover: '#242c37',
+              border: '#2c3542',
+              gold: '#e0a94d',
+              goldDim: '#a67b35',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for high-density data view */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1216;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c3542;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .sort-icon {
+      display: inline-block;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    th.active-sort .sort-icon {
+      color: #e0a94d;
+      opacity: 1 !important;
+    }
+  </style>
+</head>
+<body class="bg-valheim-bg text-slate-200 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Sticky Header & Filter Bar -->
+  <header class="sticky top-0 z-30 bg-valheim-bg/95 backdrop-blur border-b border-valheim-border shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2.5">
+      
+      <!-- Row 1: Title, Stats Summary, Search, View Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-valheim-gold shrink-0">
+            <!-- Inline SVG Viking/Horned Emblem -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 7v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V7l-8-5z"/>
+              <path d="M12 7v10"/>
+              <path d="M8 11h8"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-nordic text-base sm:text-lg font-bold tracking-wide text-valheim-gold leading-tight">
+              Valheim Food Compendium
+            </h1>
+            <p class="text-[11px] text-slate-400 leading-none">
+              Showing <span id="visibleCount" class="text-slate-200 font-semibold">0</span> of <span id="totalCount">0</span> foods • Click headers to sort
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <!-- Search Input -->
+          <div class="relative flex-1 sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search food or ingredient..."
+              class="w-full pl-8 pr-7 py-1.5 text-xs sm:text-sm rounded-lg bg-valheim-panel border border-valheim-border text-slate-100 placeholder-slate-500 focus:outline-none focus:border-valheim-gold focus:ring-1 focus:ring-valheim-gold/50 transition"
+            />
+            <button
+              id="clearSearch"
+              title="Clear search"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs px-1"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- View Toggle -->
+          <div class="inline-flex rounded-lg bg-valheim-panel border border-valheim-border p-0.5 shrink-0" role="group" aria-label="View Mode">
+            <button
+              id="btnTableView"
+              class="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition bg-valheim-gold text-slate-950"
+              title="Compact Table View"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+              <span class="hidden md:inline">Table</span>
+            </button>
+            <button
+              id="btnCardView"
+              class="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition text-slate-300 hover:text-white"
+              title="Dense Card Grid View"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span class="hidden md:inline">Cards</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Biome Pills & Focus Type Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-valheim-border/60">
+        <!-- Biome Filter Pills -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5 max-w-full" id="biomeFilters">
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1 shrink-0">Biome:</span>
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Focus Type Filter Buttons -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5 max-w-full" id="typeFilters">
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1 shrink-0">Focus:</span>
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-3">
+    
+    <!-- Compact Table Container -->
+    <div id="tableViewContainer" class="rounded-xl border border-valheim-border bg-valheim-panel overflow-hidden shadow-md">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse whitespace-nowrap">
+          <thead class="bg-[#13171c] text-[11px] uppercase tracking-wider text-slate-400 border-b border-valheim-border select-none">
+            <tr>
+              <th data-sort="name" class="px-3 py-2 cursor-pointer hover:text-valheim-gold transition sticky left-0 bg-[#13171c] z-10">
+                Name <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th data-sort="biomeOrder" class="px-2.5 py-2 cursor-pointer hover:text-valheim-gold transition">
+                Biome / Stage <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th data-sort="type" class="px-2.5 py-2 cursor-pointer hover:text-valheim-gold transition">
+                Type <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th data-sort="hp" class="px-2.5 py-2 cursor-pointer hover:text-rose-400 transition text-right">
+                Health <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th data-sort="stamina" class="px-2.5 py-2 cursor-pointer hover:text-amber-300 transition text-right">
+                Stamina <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th data-sort="eitr" class="px-2.5 py-2 cursor-pointer hover:text-sky-400 transition text-right">
+                Eitr <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th data-sort="duration" class="px-2.5 py-2 cursor-pointer hover:text-valheim-gold transition text-right">
+                Duration <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th data-sort="healing" class="px-2.5 py-2 cursor-pointer hover:text-emerald-400 transition text-right">
+                Heal/tick <span class="sort-icon opacity-35 ml-0.5">⇅</span>
+              </th>
+              <th class="px-3 py-2">
+                Ingredients
+              </th>
+            </tr>
+          </thead>
+          <tbody id="foodTableBody" class="divide-y divide-valheim-border/50 text-xs sm:text-[13px]">
+            <!-- Rows injected dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Dense Card Grid Container (Hidden by default) -->
+    <div id="cardViewContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5">
+      <!-- Cards injected dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden py-16 text-center rounded-xl border border-dashed border-valheim-border bg-valheim-panel/50 mt-2">
+      <p class="text-slate-300 font-medium text-sm">No foods match your current filters.</p>
+      <p class="text-slate-500 text-xs mt-1">Try clearing the search box or switching biome/focus filters.</p>
+      <button id="resetFiltersBtn" class="mt-3 px-3 py-1.5 text-xs font-medium rounded-lg bg-valheim-gold/20 text-valheim-gold border border-valheim-gold/40 hover:bg-valheim-gold/30 transition">
+        Reset All Filters
+      </button>
+    </div>
+
+  </main>
+
+  <footer class="max-w-[1600px] w-full mx-auto px-4 py-2 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 border-t border-valheim-border/40">
+    <span>Made by Akiyamamai • Updated 27 Dec 2026 • Food data from the <a class="underline hover:text-slate-300" href="https://valheim.weirdgloop.org/w/Food">Valheim Wiki</a> (<a class="underline hover:text-slate-300" href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>) • Unofficial fan page, not affiliated with Iron Gate</span>
+    <span>Tip: Combine 2 Health + 1 Stamina for melee, or 2 Eitr + 1 Health/Stamina for Mistlands/Ashlands/Deep North magic.</span>
+  </footer>
+
+  <script>
+    /**
+     * Comprehensive Valheim Food Dataset across all biomes.
+     * Fields:
+     * - name: Food name
+     * - biome: Biome / progression stage
+     * - biomeOrder: Numeric order for progression sorting
+     * - type: 'Health' | 'Stamina' | 'Eitr' | 'Balanced'
+     * - hp: Max Health bonus
+     * - stamina: Max Stamina bonus
+     * - eitr: Max Eitr bonus
+     * - duration: Duration in minutes
+     * - healing: HP healed per tick (10s)
+     * - ingredients: Recipe ingredients string
+     */
+    const FOODS = [
+      // --- MEADOWS ---
+      { name: 'Raspberries', biome: 'Meadows', biomeOrder: 1, type: 'Stamina', hp: 7, stamina: 20, eitr: 0, duration: 10, healing: 1, ingredients: 'Foraged (Meadows)' },
+      { name: 'Honey', biome: 'Meadows', biomeOrder: 1, type: 'Stamina', hp: 8, stamina: 35, eitr: 0, duration: 15, healing: 1, ingredients: 'Beehive' },
+      { name: 'Mushroom', biome: 'Meadows', biomeOrder: 1, type: 'Balanced', hp: 15, stamina: 15, eitr: 0, duration: 15, healing: 1, ingredients: 'Foraged (Meadows/Black Forest)' },
+      { name: 'Grilled Neck Tail', biome: 'Meadows', biomeOrder: 1, type: 'Health', hp: 25, stamina: 8, eitr: 0, duration: 20, healing: 2, ingredients: '1 Neck Tail' },
+      { name: 'Cooked Boar Meat', biome: 'Meadows', biomeOrder: 1, type: 'Health', hp: 30, stamina: 10, eitr: 0, duration: 20, healing: 2, ingredients: '1 Boar Meat' },
+      { name: 'Cooked Deer Meat', biome: 'Meadows', biomeOrder: 1, type: 'Health', hp: 35, stamina: 12, eitr: 0, duration: 20, healing: 2, ingredients: '1 Deer Meat' },
+      // --- BLACK FOREST ---
+      { name: 'Blueberries', biome: 'Black Forest', biomeOrder: 2, type: 'Stamina', hp: 8, stamina: 25, eitr: 0, duration: 10, healing: 1, ingredients: 'Foraged (Black Forest)' },
+      { name: 'Yellow Mushroom', biome: 'Black Forest', biomeOrder: 2, type: 'Stamina', hp: 10, stamina: 30, eitr: 0, duration: 10, healing: 1, ingredients: 'Foraged (Burial Chambers)' },
+      { name: 'Carrot', biome: 'Black Forest', biomeOrder: 2, type: 'Stamina', hp: 10, stamina: 32, eitr: 0, duration: 15, healing: 1, ingredients: 'Farmed (Carrot Seeds)' },
+      { name: 'Queen\'s Jam', biome: 'Black Forest', biomeOrder: 2, type: 'Stamina', hp: 14, stamina: 40, eitr: 0, duration: 20, healing: 2, ingredients: '8 Raspberries, 6 Blueberries (makes 4)' },
+      { name: 'Carrot Soup', biome: 'Black Forest', biomeOrder: 2, type: 'Stamina', hp: 15, stamina: 45, eitr: 0, duration: 25, healing: 2, ingredients: '1 Mushroom, 3 Carrots' },
+      { name: 'Boar Jerky', biome: 'Black Forest', biomeOrder: 2, type: 'Balanced', hp: 23, stamina: 23, eitr: 0, duration: 30, healing: 2, ingredients: '1 Boar Meat, 1 Honey (makes 2)' },
+      { name: 'Pulled Bear', biome: 'Black Forest', biomeOrder: 2, type: 'Health', hp: 37, stamina: 16, eitr: 0, duration: 30, healing: 3, ingredients: '1 Cooked Bear Meat, 2 Carrots, 1 Blueberry' },
+      { name: 'Cooked Bear Meat', biome: 'Black Forest', biomeOrder: 2, type: 'Health', hp: 40, stamina: 13, eitr: 0, duration: 20, healing: 2, ingredients: '1 Bear Meat' },
+      { name: 'Minced Meat Sauce', biome: 'Black Forest', biomeOrder: 2, type: 'Health', hp: 40, stamina: 13, eitr: 0, duration: 25, healing: 3, ingredients: '1 Boar Meat, 1 Neck Tail, 1 Carrot' },
+      { name: 'Deer Stew', biome: 'Black Forest', biomeOrder: 2, type: 'Health', hp: 45, stamina: 15, eitr: 0, duration: 25, healing: 3, ingredients: '1 Blueberry, 1 Carrot, 1 Cooked Deer Meat' },
+      // --- SWAMP ---
+      { name: 'Muckshake', biome: 'Swamp', biomeOrder: 3, type: 'Stamina', hp: 16, stamina: 50, eitr: 0, duration: 20, healing: 1, ingredients: '1 Ooze, 2 Raspberries, 2 Blueberries' },
+      { name: 'Turnip Stew', biome: 'Swamp', biomeOrder: 3, type: 'Stamina', hp: 18, stamina: 55, eitr: 0, duration: 25, healing: 2, ingredients: '1 Boar Meat, 3 Turnips' },
+      { name: 'Whole Roasted Meadow Boar', biome: 'Swamp', biomeOrder: 3, type: 'Balanced', hp: 35, stamina: 35, eitr: 0, duration: 50, healing: 2, ingredients: '2 Cooked Deer Meat, 5 Cooked Boar Meat, 4 Dandelions, 1 Woodland Herb Blend (10 uses)' },
+      { name: 'Black Forest Buffet Platter', biome: 'Swamp', biomeOrder: 3, type: 'Balanced', hp: 35, stamina: 35, eitr: 0, duration: 50, healing: 3, ingredients: '3 Deer Stew, 5 Thistle, 4 Queen\'s Jam, 1 Woodland Herb Blend (10 uses)' },
+      { name: 'Swamp Dweller\'s Delight', biome: 'Swamp', biomeOrder: 3, type: 'Balanced', hp: 35, stamina: 35, eitr: 0, duration: 50, healing: 3, ingredients: '8 Sausages, 4 Bloodbags, 2 Turnip Stew, 1 Woodland Herb Blend (10 uses)' },
+      { name: 'Cooked Fish', biome: 'Swamp', biomeOrder: 3, type: 'Health', hp: 45, stamina: 15, eitr: 0, duration: 20, healing: 2, ingredients: '1 Raw Fish' },
+      { name: 'Sailor\'s Bounty', biome: 'Swamp', biomeOrder: 3, type: 'Balanced', hp: 45, stamina: 45, eitr: 0, duration: 50, healing: 3, ingredients: '5 Cooked Fish, 4 Thistle, 2 Cooked Serpent Meat, 1 Seafarer\'s Herbs (10 uses)' },
+      { name: 'Black Soup', biome: 'Swamp', biomeOrder: 3, type: 'Health', hp: 50, stamina: 17, eitr: 0, duration: 20, healing: 3, ingredients: '1 Bloodbag, 1 Honey, 1 Turnip' },
+      { name: 'Sausages', biome: 'Swamp', biomeOrder: 3, type: 'Health', hp: 55, stamina: 18, eitr: 0, duration: 25, healing: 3, ingredients: '4 Entrails, 1 Boar Meat, 1 Thistle (makes 4)' },
+      { name: 'Cooked Serpent Meat', biome: 'Swamp', biomeOrder: 3, type: 'Health', hp: 70, stamina: 23, eitr: 0, duration: 25, healing: 3, ingredients: '1 Serpent Meat' },
+      { name: 'Serpent Stew', biome: 'Swamp', biomeOrder: 3, type: 'Health', hp: 80, stamina: 26, eitr: 0, duration: 30, healing: 4, ingredients: '1 Mushroom, 1 Cooked Serpent Meat, 2 Honey' },
+      // --- MOUNTAIN ---
+      { name: 'Onion', biome: 'Mountain', biomeOrder: 4, type: 'Stamina', hp: 13, stamina: 40, eitr: 0, duration: 15, healing: 1, ingredients: 'Farmed (Onion Seeds)' },
+      { name: 'Onion Soup', biome: 'Mountain', biomeOrder: 4, type: 'Stamina', hp: 20, stamina: 60, eitr: 0, duration: 20, healing: 1, ingredients: '3 Onions' },
+      { name: 'Eyescream', biome: 'Mountain', biomeOrder: 4, type: 'Stamina', hp: 21, stamina: 65, eitr: 0, duration: 25, healing: 1, ingredients: '3 Greydwarf Eyes, 1 Freeze Gland' },
+      { name: 'Wolf Jerky', biome: 'Mountain', biomeOrder: 4, type: 'Balanced', hp: 33, stamina: 33, eitr: 0, duration: 30, healing: 3, ingredients: '1 Wolf Meat, 1 Honey (makes 2)' },
+      { name: 'Cooked Wolf Meat', biome: 'Mountain', biomeOrder: 4, type: 'Health', hp: 45, stamina: 15, eitr: 0, duration: 20, healing: 3, ingredients: '1 Wolf Meat' },
+      { name: 'Wolf Skewer', biome: 'Mountain', biomeOrder: 4, type: 'Health', hp: 65, stamina: 21, eitr: 0, duration: 25, healing: 3, ingredients: '1 Wolf Meat, 2 Mushrooms, 1 Onion' },
+      // --- PLAINS ---
+      { name: 'Cloudberries', biome: 'Plains', biomeOrder: 5, type: 'Stamina', hp: 13, stamina: 40, eitr: 0, duration: 15, healing: 1, ingredients: 'Foraged (Plains)' },
+      { name: 'Bread', biome: 'Plains', biomeOrder: 5, type: 'Stamina', hp: 23, stamina: 70, eitr: 0, duration: 25, healing: 2, ingredients: '10 Barley Flour (makes 2)' },
+      { name: 'Blood Pudding', biome: 'Plains', biomeOrder: 5, type: 'Stamina', hp: 25, stamina: 75, eitr: 0, duration: 30, healing: 2, ingredients: '2 Thistle, 2 Bloodbags, 4 Barley Flour' },
+      { name: 'Cooked Egg', biome: 'Plains', biomeOrder: 5, type: 'Health', hp: 35, stamina: 12, eitr: 0, duration: 20, healing: 2, ingredients: '1 Egg' },
+      { name: 'Frosted Sweetbread', biome: 'Plains', biomeOrder: 5, type: 'Balanced', hp: 43, stamina: 43, eitr: 0, duration: 30, healing: 4, ingredients: '2 Cloudberries, 1 Egg, 1 Barley Flour, 1 Honey (makes 2)' },
+      { name: 'Hearty Mountain Logger\'s Stew', biome: 'Plains', biomeOrder: 5, type: 'Balanced', hp: 45, stamina: 45, eitr: 0, duration: 50, healing: 3, ingredients: '2 Wolf Skewer, 3 Onion Soup, 4 Carrots, 1 Mountain Peak Pepper Powder (10 uses)' },
+      { name: 'Cooked Lox Meat', biome: 'Plains', biomeOrder: 5, type: 'Health', hp: 50, stamina: 16, eitr: 0, duration: 20, healing: 4, ingredients: '1 Lox Meat' },
+      { name: 'Cooked Chicken Meat', biome: 'Plains', biomeOrder: 5, type: 'Health', hp: 60, stamina: 20, eitr: 0, duration: 20, healing: 5, ingredients: '1 Chicken Meat' },
+      { name: 'Fish Wraps', biome: 'Plains', biomeOrder: 5, type: 'Health', hp: 70, stamina: 23, eitr: 0, duration: 25, healing: 4, ingredients: '2 Cooked Fish, 4 Barley Flour' },
+      { name: 'Lox Meat Pie', biome: 'Plains', biomeOrder: 5, type: 'Health', hp: 75, stamina: 24, eitr: 0, duration: 30, healing: 4, ingredients: '4 Barley Flour, 2 Cloudberries, 2 Lox Meat' },
+      // --- MISTLANDS ---
+      { name: 'Royal Jelly', biome: 'Mistlands', biomeOrder: 6, type: 'Balanced', hp: 15, stamina: 15, eitr: 0, duration: 15, healing: 1, ingredients: 'Infested Mines' },
+      { name: 'Stuffed Mushroom', biome: 'Mistlands', biomeOrder: 6, type: 'Eitr', hp: 25, stamina: 12, eitr: 75, duration: 25, healing: 3, ingredients: '3 Magecap, 1 Blood Clot, 2 Turnips' },
+      { name: 'Jotun Puffs', biome: 'Mistlands', biomeOrder: 6, type: 'Balanced', hp: 25, stamina: 25, eitr: 0, duration: 15, healing: 1, ingredients: 'Foraged/Farmed (Mistlands)' },
+      { name: 'Magecap', biome: 'Mistlands', biomeOrder: 6, type: 'Eitr', hp: 25, stamina: 25, eitr: 25, duration: 15, healing: 1, ingredients: 'Foraged/Farmed (Mistlands)' },
+      { name: 'Salad', biome: 'Mistlands', biomeOrder: 6, type: 'Stamina', hp: 26, stamina: 80, eitr: 0, duration: 25, healing: 3, ingredients: '3 Jotun Puffs, 3 Onions, 3 Cloudberries (makes 3)' },
+      { name: 'Yggdrasil Porridge', biome: 'Mistlands', biomeOrder: 6, type: 'Eitr', hp: 27, stamina: 13, eitr: 80, duration: 25, healing: 3, ingredients: '4 Sap, 3 Barley, 2 Royal Jelly' },
+      { name: 'Seeker Aspic', biome: 'Mistlands', biomeOrder: 6, type: 'Eitr', hp: 28, stamina: 14, eitr: 85, duration: 30, healing: 3, ingredients: '2 Seeker Meat, 2 Magecap, 2 Royal Jelly (makes 2)' },
+      { name: 'Mushroom Omelette', biome: 'Mistlands', biomeOrder: 6, type: 'Stamina', hp: 28, stamina: 85, eitr: 0, duration: 25, healing: 3, ingredients: '3 Eggs, 3 Jotun Puffs' },
+      { name: 'Fish \'n\' Bread', biome: 'Mistlands', biomeOrder: 6, type: 'Stamina', hp: 30, stamina: 90, eitr: 0, duration: 30, healing: 3, ingredients: '1 Anglerfish, 2 Bread Dough' },
+      { name: 'Plains Pie Picnic', biome: 'Mistlands', biomeOrder: 6, type: 'Balanced', hp: 55, stamina: 55, eitr: 0, duration: 50, healing: 4, ingredients: '3 Bread, 2 Lox Meat Pie, 5 Cloudberries, 1 Grasslands Herbalist Harvest (10 uses)' },
+      { name: 'Cooked Seeker Meat', biome: 'Mistlands', biomeOrder: 6, type: 'Health', hp: 60, stamina: 20, eitr: 0, duration: 20, healing: 5, ingredients: '1 Seeker Meat' },
+      { name: 'Cooked Hare Meat', biome: 'Mistlands', biomeOrder: 6, type: 'Health', hp: 60, stamina: 20, eitr: 0, duration: 20, healing: 5, ingredients: '1 Hare Meat' },
+      { name: 'Meat Platter', biome: 'Mistlands', biomeOrder: 6, type: 'Health', hp: 80, stamina: 26, eitr: 0, duration: 30, healing: 5, ingredients: '1 Seeker Meat, 1 Lox Meat, 1 Hare Meat' },
+      { name: 'Honey Glazed Chicken', biome: 'Mistlands', biomeOrder: 6, type: 'Health', hp: 80, stamina: 26, eitr: 0, duration: 30, healing: 5, ingredients: '1 Chicken Meat, 3 Honey, 2 Jotun Puffs' },
+      { name: 'Misthare Supreme', biome: 'Mistlands', biomeOrder: 6, type: 'Health', hp: 85, stamina: 28, eitr: 0, duration: 25, healing: 5, ingredients: '1 Hare Meat, 3 Jotun Puffs, 2 Carrots' },
+      // --- ASHLANDS ---
+      { name: 'Smoke Puff', biome: 'Ashlands', biomeOrder: 7, type: 'Balanced', hp: 15, stamina: 15, eitr: 0, duration: 15, healing: 1, ingredients: 'Foraged (Ashlands)' },
+      { name: 'Sizzling Berry Broth', biome: 'Ashlands', biomeOrder: 7, type: 'Eitr', hp: 28, stamina: 14, eitr: 85, duration: 25, healing: 4, ingredients: '3 Sap, 2 Vineberry Cluster, 2 Fiddlehead' },
+      { name: 'Sparkling Shroomshake', biome: 'Ashlands', biomeOrder: 7, type: 'Eitr', hp: 30, stamina: 15, eitr: 90, duration: 25, healing: 4, ingredients: '4 Sap, 2 Magecap, 2 Vineberry Cluster, 2 Smoke Puff' },
+      { name: 'Fiddlehead', biome: 'Ashlands', biomeOrder: 7, type: 'Balanced', hp: 30, stamina: 30, eitr: 0, duration: 15, healing: 1, ingredients: 'Foraged (Ashlands)' },
+      { name: 'Vineberry Cluster', biome: 'Ashlands', biomeOrder: 7, type: 'Eitr', hp: 30, stamina: 30, eitr: 30, duration: 15, healing: 1, ingredients: 'Foraged/Farmed (Ashlands)' },
+      { name: 'Spicy Marmalade', biome: 'Ashlands', biomeOrder: 7, type: 'Stamina', hp: 30, stamina: 90, eitr: 0, duration: 25, healing: 4, ingredients: '3 Vineberry Cluster, 1 Honey, 1 Fiddlehead' },
+      { name: 'Marinated Greens', biome: 'Ashlands', biomeOrder: 7, type: 'Eitr', hp: 32, stamina: 16, eitr: 95, duration: 30, healing: 4, ingredients: '3 Sap, 2 Magecap, 2 Fiddlehead, 2 Smoke Puff' },
+      { name: 'Scorching Medley', biome: 'Ashlands', biomeOrder: 7, type: 'Stamina', hp: 32, stamina: 95, eitr: 0, duration: 25, healing: 4, ingredients: '3 Jotun Puffs, 3 Onions, 3 Fiddlehead (makes 3)' },
+      { name: 'Roasted Crust Pie', biome: 'Ashlands', biomeOrder: 7, type: 'Stamina', hp: 34, stamina: 100, eitr: 0, duration: 30, healing: 4, ingredients: '1 Volture Egg, 2 Vineberry Cluster, 4 Barley Flour' },
+      { name: 'Mushrooms Galore à la Mistlands', biome: 'Ashlands', biomeOrder: 7, type: 'Balanced', hp: 65, stamina: 65, eitr: 33, duration: 50, healing: 5, ingredients: '1 Misthare Supreme, 3 Cooked Seeker Meat, 1 Yggdrasil Porridge, 1 Herbs of the Hidden Hills (10 uses)' },
+      { name: 'Cooked Asksvin Tail', biome: 'Ashlands', biomeOrder: 7, type: 'Health', hp: 70, stamina: 24, eitr: 0, duration: 20, healing: 6, ingredients: '1 Asksvin Tail' },
+      { name: 'Cooked Volture Meat', biome: 'Ashlands', biomeOrder: 7, type: 'Health', hp: 70, stamina: 24, eitr: 0, duration: 20, healing: 6, ingredients: '1 Volture Meat' },
+      { name: 'Cooked Bonemaw Meat', biome: 'Ashlands', biomeOrder: 7, type: 'Health', hp: 90, stamina: 30, eitr: 0, duration: 25, healing: 6, ingredients: '1 Bonemaw Meat' },
+      { name: 'Fiery Svinstew', biome: 'Ashlands', biomeOrder: 7, type: 'Health', hp: 95, stamina: 32, eitr: 0, duration: 25, healing: 6, ingredients: '1 Asksvin Tail, 2 Vineberry Cluster, 1 Smoke Puff' },
+      { name: 'Mashed Meat', biome: 'Ashlands', biomeOrder: 7, type: 'Health', hp: 100, stamina: 34, eitr: 0, duration: 25, healing: 6, ingredients: '1 Asksvin Tail, 1 Volture Meat, 1 Fiddlehead' },
+      { name: 'Piquant Pie', biome: 'Ashlands', biomeOrder: 7, type: 'Health', hp: 105, stamina: 35, eitr: 0, duration: 30, healing: 6, ingredients: '2 Asksvin Tail, 2 Vineberry Cluster, 4 Barley Flour' },
+      // --- DEEP NORTH ---
+      { name: 'Smoked Fish', biome: 'Deep North', biomeOrder: 8, type: 'Eitr', hp: 30, stamina: 16, eitr: 95, duration: 25, healing: 5, ingredients: '1 Raw Fish, 1 Kale, 1 Poteitr' },
+      { name: 'Luminous Larva', biome: 'Deep North', biomeOrder: 8, type: 'Balanced', hp: 30, stamina: 30, eitr: 0, duration: 10, healing: 1, ingredients: 'Winding Tunnels (Deep North)' },
+      { name: 'Oats', biome: 'Deep North', biomeOrder: 8, type: 'Balanced', hp: 33, stamina: 33, eitr: 0, duration: 30, healing: 3, ingredients: '1 Oat Seeds in a Windmill, or farmed' },
+      { name: 'Baked Poteitr', biome: 'Deep North', biomeOrder: 8, type: 'Eitr', hp: 34, stamina: 17, eitr: 100, duration: 25, healing: 5, ingredients: '1 Seal Blubber, 2 Kale, 1 Poteitr, 2 Oat Flour' },
+      { name: 'Meatballs and Poteitr', biome: 'Deep North', biomeOrder: 8, type: 'Eitr', hp: 35, stamina: 18, eitr: 105, duration: 25, healing: 5, ingredients: '1 Moose Meat, 2 Poteitr, 2 Lingonberries' },
+      { name: 'Kale', biome: 'Deep North', biomeOrder: 8, type: 'Balanced', hp: 35, stamina: 35, eitr: 0, duration: 15, healing: 1, ingredients: 'Farmed (Kale Seeds)' },
+      { name: 'Lingonberries', biome: 'Deep North', biomeOrder: 8, type: 'Balanced', hp: 35, stamina: 35, eitr: 0, duration: 15, healing: 1, ingredients: 'Foraged (Deep North)' },
+      { name: 'Poteitr', biome: 'Deep North', biomeOrder: 8, type: 'Eitr', hp: 35, stamina: 35, eitr: 35, duration: 15, healing: 1, ingredients: 'Farmed (Seed Poteitr)' },
+      { name: 'Kale Chips', biome: 'Deep North', biomeOrder: 8, type: 'Stamina', hp: 35, stamina: 105, eitr: 0, duration: 25, healing: 5, ingredients: '12 Kale (makes 4)' },
+      { name: 'Lingonberry Juice', biome: 'Deep North', biomeOrder: 8, type: 'Stamina', hp: 35, stamina: 105, eitr: 0, duration: 25, healing: 5, ingredients: '5 Lingonberries, 5 Ice' },
+      { name: 'Oven Pancake', biome: 'Deep North', biomeOrder: 8, type: 'Eitr', hp: 37, stamina: 18, eitr: 105, duration: 30, healing: 5, ingredients: '1 Moose Meat, 2 Lingonberries, 2 Poteitr, 2 Oat Flour' },
+      { name: 'Fish Soup', biome: 'Deep North', biomeOrder: 8, type: 'Eitr', hp: 37, stamina: 18, eitr: 105, duration: 30, healing: 5, ingredients: '3 Raw Fish, 2 Kale, 2 Ice' },
+      { name: 'Oat Milk', biome: 'Deep North', biomeOrder: 8, type: 'Stamina', hp: 37, stamina: 110, eitr: 0, duration: 25, healing: 5, ingredients: '5 Oats, 5 Ice' },
+      { name: 'Pancakes', biome: 'Deep North', biomeOrder: 8, type: 'Stamina', hp: 39, stamina: 115, eitr: 0, duration: 30, healing: 5, ingredients: '2 Blueberries, 2 Eggs, 1 Oat Milk, 2 Oat Flour (makes 3)' },
+      { name: 'Oatmeal', biome: 'Deep North', biomeOrder: 8, type: 'Stamina', hp: 39, stamina: 115, eitr: 85, duration: 30, healing: 5, ingredients: '2 Oats, 2 Lingonberries, 1 Oat Milk' },
+      { name: 'Cooked Seal Blubber', biome: 'Deep North', biomeOrder: 8, type: 'Health', hp: 60, stamina: 20, eitr: 0, duration: 20, healing: 5, ingredients: '1 Seal Blubber' },
+      { name: 'Ashlands Gourmet Bowl', biome: 'Deep North', biomeOrder: 8, type: 'Balanced', hp: 75, stamina: 75, eitr: 38, duration: 50, healing: 6, ingredients: '3 Cooked Asksvin Tail, 5 Vineberry Cluster, 2 Scorching Medley, 1 Fiery Spice Powder (10 uses)' },
+      { name: 'Cooked Moose Meat', biome: 'Deep North', biomeOrder: 8, type: 'Health', hp: 80, stamina: 27, eitr: 0, duration: 20, healing: 7, ingredients: '1 Moose Meat' },
+      { name: 'Northern Morning Fare', biome: 'Deep North', biomeOrder: 8, type: 'Balanced', hp: 85, stamina: 85, eitr: 43, duration: 50, healing: 7, ingredients: '3 Cooked Moose Meat, 5 Poteitr, 2 Oat Flour, 1 Seasoning of the Gourd (10 uses)' },
+      { name: 'Smoked Moose Meat', biome: 'Deep North', biomeOrder: 8, type: 'Health', hp: 105, stamina: 35, eitr: 0, duration: 25, healing: 7, ingredients: '1 Moose Meat, 2 Kale' },
+      { name: 'Meat In Bread', biome: 'Deep North', biomeOrder: 8, type: 'Health', hp: 110, stamina: 37, eitr: 0, duration: 30, healing: 7, ingredients: '1 Moose Meat, 2 Kale, 1 Oat Flour, 2 Lingonberries (makes 2)' },
+      { name: 'Seal Meat Soup', biome: 'Deep North', biomeOrder: 8, type: 'Health', hp: 110, stamina: 37, eitr: 0, duration: 30, healing: 7, ingredients: '2 Seal Blubber, 2 Kale, 2 Ice' },
+    ];
+
+    const BIOMES = ['All', 'Meadows', 'Black Forest', 'Swamp', 'Mountain', 'Plains', 'Mistlands', 'Ashlands', 'Deep North'];
+    const TYPES = ['All', 'Health', 'Stamina', 'Eitr', 'Balanced'];
+
+    // Styling maps for badges
+    const BIOME_BADGE = {
+      'Meadows': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      'Black Forest': 'bg-teal-600/20 text-teal-300 border-teal-500/30',
+      'Swamp': 'bg-lime-700/25 text-lime-300 border-lime-600/35',
+      'Mountain': 'bg-slate-400/15 text-slate-200 border-slate-400/35',
+      'Plains': 'bg-amber-600/20 text-amber-300 border-amber-500/35',
+      'Mistlands': 'bg-purple-500/20 text-purple-300 border-purple-500/35',
+      'Ashlands': 'bg-red-600/20 text-red-300 border-red-500/35',
+      'Deep North': 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35'
+    };
+
+    const TYPE_BADGE = {
+      'Health': 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+      'Stamina': 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+      'Eitr': 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+      'Balanced': 'bg-slate-500/20 text-slate-200 border-slate-400/35'
+    };
+
+    // App State
+    let state = {
+      search: '',
+      biome: 'All',
+      type: 'All',
+      sortKey: 'biomeOrder',
+      sortDir: 'asc', // 'asc' | 'desc'
+      viewMode: 'table' // 'table' | 'cards'
+    };
+
+    // DOM Elements
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+    const biomeFilters = document.getElementById('biomeFilters');
+    const typeFilters = document.getElementById('typeFilters');
+    const foodTableBody = document.getElementById('foodTableBody');
+    const cardViewContainer = document.getElementById('cardViewContainer');
+    const tableViewContainer = document.getElementById('tableViewContainer');
+    const emptyState = document.getElementById('emptyState');
+    const visibleCountEl = document.getElementById('visibleCount');
+    const totalCountEl = document.getElementById('totalCount');
+    const btnTableView = document.getElementById('btnTableView');
+    const btnCardView = document.getElementById('btnCardView');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const tableHeaders = document.querySelectorAll('th[data-sort]');
+
+    totalCountEl.textContent = FOODS.length;
+
+    /** Build filter buttons */
+    function renderFilterButtons() {
+      // Biome pills
+      const biomeBtns = BIOMES.map(biome => {
+        const active = state.biome === biome;
+        return `
+          <button
+            data-biome="${biome}"
+            class="px-2 py-0.5 text-[11px] font-medium rounded-full border transition shrink-0 ${
+              active
+                ? 'bg-valheim-gold text-slate-950 border-valheim-gold'
+                : 'bg-valheim-panel text-slate-300 border-valheim-border hover:border-slate-500 hover:text-white'
+            }"
+          >${biome}</button>
+        `;
+      }).join('');
+      biomeFilters.innerHTML = `<span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1 shrink-0">Biome:</span>${biomeBtns}`;
+
+      // Type pills
+      const typeBtns = TYPES.map(t => {
+        const active = state.type === t;
+        let activeClass = 'bg-valheim-gold text-slate-950 border-valheim-gold';
+        if (active && t === 'Health') activeClass = 'bg-rose-500 text-white border-rose-400';
+        if (active && t === 'Stamina') activeClass = 'bg-amber-400 text-slate-950 border-amber-300';
+        if (active && t === 'Eitr') activeClass = 'bg-sky-400 text-slate-950 border-sky-300';
+        if (active && t === 'Balanced') activeClass = 'bg-slate-200 text-slate-950 border-white';
+        return `
+          <button
+            data-type="${t}"
+            class="px-2 py-0.5 text-[11px] font-medium rounded-md border transition shrink-0 ${
+              active
+                ? activeClass
+                : 'bg-valheim-panel text-slate-300 border-valheim-border hover:border-slate-500 hover:text-white'
+            }"
+          >${t}</button>
+        `;
+      }).join('');
+      typeFilters.innerHTML = `<span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1 shrink-0">Focus:</span>${typeBtns}`;
+
+      // Attach listeners
+      biomeFilters.querySelectorAll('button[data-biome]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.biome = btn.dataset.biome;
+          renderFilterButtons();
+          render();
+        });
+      });
+
+      typeFilters.querySelectorAll('button[data-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.type = btn.dataset.type;
+          renderFilterButtons();
+          render();
+        });
+      });
+    }
+
+    /** Filter and sort dataset */
+    function getFilteredAndSorted() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = FOODS.filter(f => {
+        if (state.biome !== 'All' && f.biome !== state.biome) return false;
+        if (state.type !== 'All' && f.type !== state.type) return false;
+        if (q) {
+          const haystack = `${f.name} ${f.biome} ${f.type} ${f.ingredients}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      const key = state.sortKey;
+
+      return filtered.sort((a, b) => {
+        let va = a[key];
+        let vb = b[key];
+        if (typeof va === 'string') {
+          return va.localeCompare(vb) * dir;
+        }
+        if (va === vb) {
+          return a.name.localeCompare(b.name);
+        }
+        return (va - vb) * dir;
+      });
+    }
+
+    /** Update sort header indicators */
+    function updateSortHeaders() {
+      tableHeaders.forEach(th => {
+        const icon = th.querySelector('.sort-icon');
+        if (th.dataset.sort === state.sortKey) {
+          th.classList.add('active-sort', 'text-valheim-gold');
+          icon.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+        } else {
+          th.classList.remove('active-sort', 'text-valheim-gold');
+          icon.textContent = '⇅';
+        }
+      });
+    }
+
+    /** Render table rows and card grid */
+    function render() {
+      const items = getFilteredAndSorted();
+      visibleCountEl.textContent = items.length;
+      updateSortHeaders();
+
+      if (items.length === 0) {
+        tableViewContainer.classList.add('hidden');
+        cardViewContainer.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      if (state.viewMode === 'table') {
+        tableViewContainer.classList.remove('hidden');
+        cardViewContainer.classList.add('hidden');
+        foodTableBody.innerHTML = items.map(f => `
+          <tr class="bg-valheim-panel hover:bg-valheim-hover transition-colors group">
+            <td class="px-3 py-1.5 font-medium text-slate-100 sticky left-0 bg-valheim-panel group-hover:bg-valheim-hover z-10 border-r border-valheim-border/40">
+              ${f.name}
+            </td>
+            <td class="px-2.5 py-1.5">
+              <span class="inline-flex px-1.5 py-0.5 text-[11px] font-medium rounded border ${BIOME_BADGE[f.biome] || ''}">
+                ${f.biome}
+              </span>
+            </td>
+            <td class="px-2.5 py-1.5">
+              <span class="inline-flex px-1.5 py-0.5 text-[11px] font-medium rounded border ${TYPE_BADGE[f.type] || ''}">
+                ${f.type}
+              </span>
+            </td>
+            <td class="px-2.5 py-1.5 text-right font-semibold tabular-nums text-rose-300">
+              ${f.hp}
+            </td>
+            <td class="px-2.5 py-1.5 text-right font-semibold tabular-nums text-amber-300">
+              ${f.stamina}
+            </td>
+            <td class="px-2.5 py-1.5 text-right font-semibold tabular-nums ${f.eitr > 0 ? 'text-sky-300' : 'text-slate-600'}">
+              ${f.eitr > 0 ? f.eitr : '—'}
+            </td>
+            <td class="px-2.5 py-1.5 text-right tabular-nums text-slate-300">
+              ${f.duration}m
+            </td>
+            <td class="px-2.5 py-1.5 text-right tabular-nums text-emerald-300">
+              ${f.healing}/t
+            </td>
+            <td class="px-3 py-1.5 text-slate-400 min-w-[16rem] whitespace-normal" title="${f.ingredients}">
+              ${f.ingredients}
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tableViewContainer.classList.add('hidden');
+        cardViewContainer.classList.remove('hidden');
+        cardViewContainer.innerHTML = items.map(f => `
+          <div class="rounded-lg border border-valheim-border bg-valheim-panel hover:border-valheim-gold/50 hover:bg-valheim-hover transition p-2.5 flex flex-col gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-semibold text-sm text-slate-100 leading-tight">${f.name}</h3>
+              <span class="inline-flex px-1.5 py-0.5 text-[10px] font-medium rounded border shrink-0 ${TYPE_BADGE[f.type] || ''}">
+                ${f.type}
+              </span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="inline-flex px-1.5 py-0.5 rounded border ${BIOME_BADGE[f.biome] || ''}">
+                ${f.biome}
+              </span>
+              <span class="text-slate-400">${f.duration}m • <span class="text-emerald-300">${f.healing}/tick</span></span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 pt-1 border-t border-valheim-border/60 text-center tabular-nums">
+              <div class="rounded bg-valheim-bg/70 py-1">
+                <div class="text-[10px] text-slate-500 uppercase">HP</div>
+                <div class="text-xs font-bold text-rose-300">${f.hp}</div>
+              </div>
+              <div class="rounded bg-valheim-bg/70 py-1">
+                <div class="text-[10px] text-slate-500 uppercase">Stam</div>
+                <div class="text-xs font-bold text-amber-300">${f.stamina}</div>
+              </div>
+              <div class="rounded bg-valheim-bg/70 py-1">
+                <div class="text-[10px] text-slate-500 uppercase">Eitr</div>
+                <div class="text-xs font-bold ${f.eitr > 0 ? 'text-sky-300' : 'text-slate-600'}">${f.eitr > 0 ? f.eitr : '—'}</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-400" title="${f.ingredients}">
+              ${f.ingredients}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Event Listeners
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      clearSearch.classList.toggle('hidden', !state.search);
+      render();
+    });
+
+    clearSearch.addEventListener('click', () => {
+      state.search = '';
+      searchInput.value = '';
+      clearSearch.classList.add('hidden');
+      searchInput.focus();
+      render();
+    });
+
+    tableHeaders.forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          // Default descending for numeric stats, ascending for name/biome
+          state.sortDir = ['hp', 'stamina', 'eitr', 'duration', 'healing'].includes(key) ? 'desc' : 'asc';
+        }
+        render();
+      });
+    });
+
+    btnTableView.addEventListener('click', () => {
+      state.viewMode = 'table';
+      btnTableView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition bg-valheim-gold text-slate-950';
+      btnCardView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition text-slate-300 hover:text-white';
+      render();
+    });
+
+    btnCardView.addEventListener('click', () => {
+      state.viewMode = 'cards';
+      btnCardView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition bg-valheim-gold text-slate-950';
+      btnTableView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition text-slate-300 hover:text-white';
+      render();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      state.search = '';
+      state.biome = 'All';
+      state.type = 'All';
+      state.sortKey = 'biomeOrder';
+      state.sortDir = 'asc';
+      searchInput.value = '';
+      clearSearch.classList.add('hidden');
+      renderFilterButtons();
+      render();
+    });
+
+    // Initial render
+    renderFilterButtons();
+    render();
+  </script>
+</body>
+</html>
