@@ -85,7 +85,7 @@
               Valheim Food Recipes
             </h1>
             <p class="text-[11px] text-slate-400 leading-none">
-              Showing <span id="visibleCount" class="text-slate-200 font-semibold">0</span> of <span id="totalCount">0</span> foods • Click headers to sort
+              Showing <span id="visibleCount" class="text-slate-200 font-semibold">0</span> of <span id="totalCount">0</span> foods<span id="sortHint"> • Click headers to sort</span>
             </p>
           </div>
         </div>
@@ -157,6 +157,18 @@
               </svg>
               <span class="hidden md:inline">Cards</span>
             </button>
+            <button
+              id="btnBestView"
+              class="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition text-slate-300 hover:text-white"
+              title="Highest health, stamina and eitr foods side by side"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <line x1="5" y1="21" x2="5" y2="11"></line>
+                <line x1="12" y1="21" x2="12" y2="3"></line>
+                <line x1="19" y1="21" x2="19" y2="7"></line>
+              </svg>
+              <span>Highest</span>
+            </button>
           </div>
         </div>
       </div>
@@ -227,6 +239,15 @@
     <!-- Dense Card Grid Container (Hidden by default) -->
     <div id="cardViewContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5">
       <!-- Cards injected dynamically -->
+    </div>
+
+    <!-- Highest foods: health, stamina and eitr side by side (Hidden by default) -->
+    <div id="bestViewContainer" class="hidden">
+      <div id="bestColumns" class="grid grid-cols-3 gap-1.5 sm:gap-3 items-start"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+        <p class="text-[11px] text-slate-400">Click a food for its recipe. Pick a biome to see the best you can make up to that point.</p>
+        <button id="btnBestAll" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-valheim-panel text-slate-300 border border-valheim-border hover:text-white transition"></button>
+      </div>
     </div>
 
     <!-- Empty State -->
@@ -631,7 +652,8 @@
       type: 'All',
       sortKey: 'biomeOrder',
       sortDir: 'asc', // 'asc' | 'desc'
-      viewMode: 'table', // 'table' | 'cards'
+      viewMode: location.hash === '#highest' ? 'best' : 'table', // 'table' | 'cards' | 'best'
+      bestAll: false,
       images: loadImagesSetting()
     };
 
@@ -648,6 +670,10 @@
     const totalCountEl = document.getElementById('totalCount');
     const btnTableView = document.getElementById('btnTableView');
     const btnCardView = document.getElementById('btnCardView');
+    const btnBestView = document.getElementById('btnBestView');
+    const btnBestAll = document.getElementById('btnBestAll');
+    const bestViewContainer = document.getElementById('bestViewContainer');
+    const bestColumns = document.getElementById('bestColumns');
     const resetFiltersBtn = document.getElementById('resetFiltersBtn');
     const tableHeaders = document.querySelectorAll('th[data-sort]');
 
@@ -669,7 +695,9 @@
           >${biome}</button>
         `;
       }).join('');
-      biomeFilters.innerHTML = `<span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1 shrink-0">Biome:</span>${biomeBtns}`;
+      biomeFilters.innerHTML = `<span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1 shrink-0">${state.viewMode === 'best' ? 'Up to biome:' : 'Biome:'}</span>${biomeBtns}`;
+      // The three columns already split the foods, so the focus filter is not needed there
+      typeFilters.style.display = state.viewMode === 'best' ? 'none' : '';
 
       // Type pills
       const typeBtns = TYPES.map(t => {
@@ -753,8 +781,69 @@
       });
     }
 
+    /** Highest view: top foods for each stat, next to each other */
+    const BEST_COLUMNS = [
+      { key: 'hp', label: 'Health', text: 'text-rose-300', head: 'border-rose-500/50 bg-rose-500/10' },
+      { key: 'stamina', label: 'Stamina', text: 'text-amber-300', head: 'border-amber-500/50 bg-amber-500/10' },
+      { key: 'eitr', label: 'Eitr', text: 'text-sky-300', head: 'border-sky-500/50 bg-sky-500/10' }
+    ];
+    const BEST_TOP = 10;
+
+    function renderBest() {
+      const q = state.search.trim().toLowerCase();
+      const upTo = state.biome === 'All' ? Infinity : BIOMES.indexOf(state.biome);
+      const total = f => f.hp + f.stamina + f.eitr;
+      const pool = FOODS.filter(f => f.biomeOrder <= upTo &&
+        (!q || `${f.name} ${f.biome} ${f.type} ${f.ingredients}`.toLowerCase().includes(q)));
+      const shown = new Set();
+      let longest = 0;
+
+      bestColumns.innerHTML = BEST_COLUMNS.map(c => {
+        const list = pool.filter(f => f[c.key] > 0)
+          .sort((a, b) => b[c.key] - a[c.key] || total(b) - total(a) || a.name.localeCompare(b.name));
+        longest = Math.max(longest, list.length);
+        const rows = list.slice(0, state.bestAll ? undefined : BEST_TOP);
+        rows.forEach(f => shown.add(f));
+        return `
+          <section class="min-w-0 rounded-xl border border-valheim-border bg-valheim-panel overflow-hidden">
+            <h2 class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold border-b ${c.head} ${c.text}">${c.label}</h2>
+            <div class="divide-y divide-valheim-border/50">
+              ${rows.map(f => `
+                <details ${whereOpen ? 'open' : ''}>
+                  <summary class="list-none cursor-pointer hover:bg-valheim-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-valheim-gold px-1.5 sm:px-3 py-1 min-h-[2.75rem] flex flex-wrap sm:flex-nowrap items-center gap-x-1.5 sm:gap-x-2">
+                    <span class="w-7 sm:w-9 text-sm sm:text-lg font-bold tabular-nums shrink-0 ${c.text}">${f[c.key]}</span>
+                    ${foodIcon(f, 'w-6 h-6 sm:w-8 sm:h-8')}
+                    <span class="min-w-0 basis-full sm:basis-0 sm:flex-1">
+                      <span class="block text-[11px] sm:text-[13px] font-medium text-slate-100 leading-tight break-words">${f.name}</span>
+                      <span class="hidden sm:block text-[11px] text-slate-400 leading-tight">${f.biome} • ${f.duration}m${BEST_COLUMNS.filter(o => o !== c && f[o.key] > 0).map(o => ` • <span class="${o.text}">${f[o.key]} ${o.label.toLowerCase()}</span>`).join('')}</span>
+                    </span>
+                  </summary>
+                  <div class="px-1.5 sm:px-3 pb-2 pt-1 text-[11px] sm:text-xs text-slate-300 break-words">
+                    <p class="sm:hidden text-slate-400 mb-1">${f.biome} • ${f.duration}m${BEST_COLUMNS.filter(o => o !== c && f[o.key] > 0).map(o => ` • <span class="${o.text}">${f[o.key]} ${o.label.toLowerCase()}</span>`).join('')}</p>
+                    ${whereList(f.ingredients)}
+                  </div>
+                </details>`).join('') || `<p class="px-2 sm:px-3 py-3 text-[11px] sm:text-xs text-slate-400">${c.key === 'eitr' && !q ? 'No eitr food yet. It starts in the Mistlands.' : 'No match.'}</p>`}
+            </div>
+          </section>`;
+      }).join('');
+
+      visibleCountEl.textContent = shown.size;
+      btnBestAll.textContent = state.bestAll ? `Show top ${BEST_TOP}` : 'Show all';
+      btnBestAll.style.display = longest > BEST_TOP ? '' : 'none';
+    }
+
     /** Render table rows and card grid */
     function render() {
+      document.getElementById('sortHint').style.display = state.viewMode === 'table' ? '' : 'none';
+      bestViewContainer.classList.toggle('hidden', state.viewMode !== 'best');
+      if (state.viewMode === 'best') {
+        tableViewContainer.classList.add('hidden');
+        cardViewContainer.classList.add('hidden');
+        emptyState.classList.add('hidden');
+        renderBest();
+        return;
+      }
+
       const items = getFilteredAndSorted();
       visibleCountEl.textContent = items.length;
       updateSortHeaders();
@@ -891,17 +980,23 @@
       });
     });
 
-    btnTableView.addEventListener('click', () => {
-      state.viewMode = 'table';
-      btnTableView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition bg-valheim-gold text-slate-950';
-      btnCardView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition text-slate-300 hover:text-white';
+    const VIEW_BUTTONS = { table: btnTableView, cards: btnCardView, best: btnBestView };
+    function setView(mode) {
+      state.viewMode = mode;
+      for (const [key, btn] of Object.entries(VIEW_BUTTONS)) {
+        btn.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition ' +
+          (key === mode ? 'bg-valheim-gold text-slate-950' : 'text-slate-300 hover:text-white');
+        btn.setAttribute('aria-pressed', key === mode);
+      }
+      // #highest in the address makes this view linkable
+      history.replaceState(null, '', mode === 'best' ? '#highest' : location.pathname + location.search);
+      renderFilterButtons();
       render();
-    });
+    }
+    for (const [key, btn] of Object.entries(VIEW_BUTTONS)) btn.addEventListener('click', () => setView(key));
 
-    btnCardView.addEventListener('click', () => {
-      state.viewMode = 'cards';
-      btnCardView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition bg-valheim-gold text-slate-950';
-      btnTableView.className = 'flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition text-slate-300 hover:text-white';
+    btnBestAll.addEventListener('click', () => {
+      state.bestAll = !state.bestAll;
       render();
     });
 
@@ -918,8 +1013,7 @@
     });
 
     // Initial render
-    renderFilterButtons();
-    render();
+    setView(state.viewMode);
   </script>
 </body>
 </html>
