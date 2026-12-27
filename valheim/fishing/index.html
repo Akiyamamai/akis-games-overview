@@ -67,7 +67,7 @@
       <nav aria-label="Breadcrumb" class="text-[11px] text-slate-400 leading-none"><a class="hover:text-valheim-gold underline-offset-2 hover:underline" href="../../">Aki's Games Overview</a> <span class="text-slate-600">›</span> <a class="hover:text-valheim-gold underline-offset-2 hover:underline" href="../../valheim/">Valheim</a> <span class="text-slate-600">›</span> <span class="text-slate-200">Fishing</span></nav>
       <div class="flex items-center justify-between gap-2">
         <h1 class="font-nordic text-xl sm:text-2xl font-bold tracking-wide text-valheim-gold">Valheim Fishing</h1>
-        <button id="btnImages" type="button" class="">Images</button>
+        <div class="flex gap-2"><button id="btnWhere" type="button" title="Show where to get every ingredient">Where to get</button><button id="btnImages" type="button">Images</button></div>
       </div>
     </div>
 
@@ -135,7 +135,7 @@
       { name: 'Northern Salmon', biomes: ['Deep North'], where: 'Along the shore', bait: 'Frosty Fishing Bait', stamina: [60, 20], bonusFish: 2, loot: '13%: 1-2 Carrot Seeds, 7%: 1 Silver', uses: '' },
     ];
     // Trophy that turns 20 Fishing Bait into 20 of each special bait.
-    const TROPHY = { 'Mossy Fishing Bait': 'Troll Trophy', 'Sticky Fishing Bait': 'Abomination Trophy', 'Heavy Fishing Bait': 'Serpent Trophy', 'Cold Fishing Bait': 'Fenring Trophy', 'Stingy Fishing Bait': 'Fuling Trophy', 'Misty Fishing Bait': 'Lox Trophy', 'Hot Fishing Bait': 'Warrior Trophy (Charred Warrior)', 'Frosty Fishing Bait': 'Drake Trophy' };
+    const TROPHY = { 'Mossy Fishing Bait': 'Troll Trophy', 'Sticky Fishing Bait': 'Abomination Trophy', 'Heavy Fishing Bait': 'Serpent Trophy', 'Cold Fishing Bait': 'Fenring Trophy', 'Stingy Fishing Bait': 'Fuling Trophy', 'Misty Fishing Bait': 'Lox Trophy', 'Hot Fishing Bait': 'Warrior Trophy', 'Frosty Fishing Bait': 'Drake Trophy' };
     const ICONS = {
       'Pike': 'data:image/png;base64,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',
       'Perch': 'data:image/png;base64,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',
@@ -171,6 +171,46 @@
     };
     BIOME_BADGE.Ocean = 'bg-blue-500/15 text-blue-300 border-blue-500/35';
     const BIOMES = ['All', 'Meadows', 'Black Forest', 'Swamp', 'Ocean', 'Mountain', 'Plains', 'Mistlands', 'Ashlands', 'Deep North'];
+    /* WHERE START - made by tools/update-where.mjs, change tools/item-sources.mjs instead */
+    const WHERE = {
+      "Abomination Trophy": "Dropped by Abominations in the Swamp (50% chance)",
+      "Drake Trophy": "Dropped by Drakes in the Mountain (10% chance)",
+      "Fenring Trophy": "Dropped by Fenrings in the Mountain (10% chance)",
+      "Fuling Trophy": "Dropped by Fulings in the Plains (10% chance)",
+      "Lox Trophy": "Dropped by Lox in the Plains (10% chance)",
+      "Serpent Trophy": "Dropped by Serpents in the Ocean (33% chance). It sinks, so kill them near shore",
+      "Troll Trophy": "Dropped by Trolls in the Black Forest (50% chance)",
+      "Warrior Trophy": "Dropped by Charred Warriors in the Ashlands (5% chance)",
+    };
+    // Clicking an ingredient shows where to get it; the "Where to get" button opens them all.
+    const WHERE_FIND = new RegExp('(?<!\\p{L})(' + Object.keys(WHERE).sort((a, b) => b.length - a.length).join('|') + ')(?!\\p{L})', 'u');
+    let whereOpen = false;
+    try { whereOpen = localStorage.getItem('valheimWhere') === 'on'; } catch {}
+    const whereItem = (name, after = '') => `<button type="button" data-where aria-expanded="${whereOpen}" class="text-left underline decoration-dotted decoration-slate-500 underline-offset-2 hover:text-valheim-gold">${name}</button>${after}<span style="display:${whereOpen ? 'block' : 'none'}" class="mb-1 pl-2 border-l-2 border-valheim-gold/50 text-[11px] leading-snug text-sky-200">${WHERE[name]}</span>`;
+    const whereList = text => text.split(', ').map((part, i, all) => {
+      const comma = i < all.length - 1 ? ', ' : '', m = part.match(WHERE_FIND);
+      return m ? part.slice(0, m.index).replace(/ $/, '&nbsp;') + whereItem(m[1], part.slice(m.index + m[1].length) + comma) : part + comma;
+    }).join('');
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-where]');
+      if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true', text = b.nextElementSibling;
+      b.setAttribute('aria-expanded', open);
+      text.style.display = open ? 'block' : 'none';
+    });
+    const btnWhere = document.getElementById('btnWhere');
+    const paintWhere = () => {
+      btnWhere.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg border shrink-0 ' + (whereOpen ? 'bg-valheim-gold text-slate-950 border-valheim-gold' : 'bg-valheim-panel text-slate-300 border-valheim-border hover:text-white');
+      btnWhere.setAttribute('aria-pressed', whereOpen);
+    };
+    btnWhere.addEventListener('click', () => {
+      whereOpen = !whereOpen;
+      try { localStorage.setItem('valheimWhere', whereOpen ? 'on' : 'off'); } catch {}
+      paintWhere();
+      render();
+    });
+    paintWhere();
+    /* WHERE END */
     const $ = id => document.getElementById(id);
     const load = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
     const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -190,7 +230,7 @@
             <div class="flex flex-wrap gap-1 mt-0.5">${f.biomes.map(b => `<span class="px-1.5 py-0.5 text-[10px] rounded border whitespace-nowrap ${BIOME_BADGE[b]}">${b}</span>`).join('')}</div></div>
           <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer py-2"><input type="checkbox" data-fish="${f.name}" ${state.caught.has(f.name) ? 'checked' : ''} class="w-4 h-4 accent-emerald-500" />Caught</label></div>
         <p class="text-slate-300">${f.where}</p>
-        <div class="flex items-center gap-2 rounded bg-valheim-bg/70 p-2">${icon(f.bait, 'w-8 h-8')}<div><b class="text-valheim-gold">${f.bait}</b><span class="block text-slate-400">${TROPHY[f.bait] ? `20 Fishing Bait + 1 ${TROPHY[f.bait]}` : 'From Haldor, 10 coins for 20'}</span>${f.also ? `<span class="block text-slate-500">${f.also}</span>` : ''}</div></div>
+        <div class="flex items-center gap-2 rounded bg-valheim-bg/70 p-2">${icon(f.bait, 'w-8 h-8')}<div><b class="text-valheim-gold">${f.bait}</b><span class="block text-slate-400">${TROPHY[f.bait] ? whereList(`20 Fishing Bait + 1 ${TROPHY[f.bait]}`) : 'From Haldor, 10 coins for 20'}</span>${f.also ? `<span class="block text-slate-500">${f.also}</span>` : ''}</div></div>
         <p class="text-slate-400">Stamina: <b class="text-amber-300">${f.stamina[0]}</b> struggling, <b class="text-amber-300">${f.stamina[1]}</b> resting</p>
         <p class="text-slate-400">Bonus: ${f.loot}</p>
         ${f.uses ? `<p class="text-slate-400">Used in: <span class="text-slate-200">${f.uses}</span></p>` : ''}

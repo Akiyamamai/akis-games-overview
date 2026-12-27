@@ -90,9 +90,9 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <!-- Search Input -->
-          <div class="relative flex-1 sm:w-64">
+          <div class="relative w-full sm:w-64">
             <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -111,6 +111,8 @@
               ✕
             </button>
           </div>
+
+          <button id="btnWhere" type="button" title="Show where to get every ingredient">Where to get</button>
 
           <!-- Images on/off -->
           <button
@@ -498,6 +500,130 @@
         : '';
     }
 
+    /* WHERE START - made by tools/update-where.mjs, change tools/item-sources.mjs instead */
+    const WHERE = {
+      "Anglerfish": "Fishing: Mistlands shores, with Misty Fishing Bait",
+      "Asksvin Tail": "Asksvins in the Ashlands",
+      "Barley": "Fuling Villages in the Plains. You can plant it in the Plains",
+      "Barley Flour": "Grind Barley in a Windmill. Find Barley in Fuling Villages in the Plains",
+      "Bear Meat": "Bears in the Black Forest, or Viles in the Plains",
+      "Beehive": "Break a wild bee nest for a Queen Bee, then build a Beehive with it and 10 Wood",
+      "Blood Clot": "Ticks in the Mistlands",
+      "Bloodbag": "Leeches in the Swamp",
+      "Bloodbags": "Leeches in the Swamp",
+      "Blueberries": "Bushes in the Black Forest",
+      "Blueberry": "Bushes in the Black Forest",
+      "Boar Meat": "Boars in the Meadows",
+      "Bonemaw Meat": "Bonemaws, in the boiling sea around the Ashlands",
+      "Bread": "Bake Bread Dough in a Stone Oven",
+      "Bread Dough": "Food Preparation Table, from Barley Flour",
+      "Carrot": "Plant Carrot Seeds with a Cultivator. Find the seeds on the ground in the Black Forest",
+      "Carrot Seeds": "On the ground in the Black Forest. Plant with a Cultivator",
+      "Carrots": "Plant Carrot Seeds with a Cultivator. Find the seeds on the ground in the Black Forest",
+      "Chicken Meat": "Hens. Hatch an Egg and let the chicken grow up",
+      "Cloudberries": "On the ground in the Plains",
+      "Cooked Asksvin Tail": "Cook Asksvin Tail on an Iron Cooking Station. Asksvins in the Ashlands drop it",
+      "Cooked Bear Meat": "Cook Bear Meat on a Cooking Station. Bears in the Black Forest drop it",
+      "Cooked Boar Meat": "Cook Boar Meat on a Cooking Station. Boars in the Meadows drop it",
+      "Cooked Deer Meat": "Cook Deer Meat on a Cooking Station. Deer in the Meadows and Black Forest drop it",
+      "Cooked Fish": "Cook Raw Fish on a Cooking Station. Cut any fish at a Food Preparation Table to get it",
+      "Cooked Moose Meat": "Cook Moose Meat on an Iron Cooking Station. Moose in the Deep North drop it",
+      "Cooked Seeker Meat": "Cook Seeker Meat on an Iron Cooking Station. Seekers in the Mistlands drop it",
+      "Cooked Serpent Meat": "Cook Serpent Meat on an Iron Cooking Station. Serpents in the Ocean drop it",
+      "Dandelions": "On the ground in the Meadows",
+      "Deer Meat": "Deer in the Meadows and Black Forest",
+      "Deer Stew": "Make it: 1 Blueberry, 1 Carrot, 1 Cooked Deer Meat",
+      "Egg": "Haldor: 1500 coins, after you beat Yagluth. Two well-fed Hens also lay them",
+      "Eggs": "Haldor: 1500 coins, after you beat Yagluth. Two well-fed Hens also lay them",
+      "Entrails": "Draugr in the Swamp",
+      "Fiddlehead": "Ruins in the Ashlands",
+      "Fiery Spice Powder": "Bog Witch (trader in the Swamp): 200 coins for 5, after you beat Fader",
+      "Freeze Gland": "Drakes in the Mountain",
+      "Grasslands Herbalist Harvest": "Bog Witch (trader in the Swamp): 160 coins for 5, after you beat Yagluth",
+      "Greydwarf Eyes": "Greydwarfs in the Black Forest",
+      "Hare Meat": "Hares in the Mistlands",
+      "Herbs of the Hidden Hills": "Bog Witch (trader in the Swamp): 180 coins for 5, after you beat The Queen",
+      "Honey": "Your own Beehives, or by breaking wild bee nests",
+      "Ice": "Ice Sheets on the shore of the Deep North",
+      "Jotun Puffs": "On the ground in the Mistlands. You can plant them there too",
+      "Kale": "Plant Kale Seeds with a Cultivator. Find the seeds on the ground in the Deep North",
+      "Kale Seeds": "On the ground in the Deep North. Plant with a Cultivator",
+      "Lingonberries": "Bushes in Deep North forests",
+      "Lox Meat": "Lox in the Plains",
+      "Lox Meat Pie": "Make it: 4 Barley Flour, 2 Cloudberries, 2 Lox Meat",
+      "Magecap": "On the ground in the Mistlands. You can plant them there too",
+      "Misthare Supreme": "Make it: 1 Hare Meat, 3 Jotun Puffs, 2 Carrots",
+      "Moose Meat": "Moose in the Deep North",
+      "Mountain Peak Pepper Powder": "Bog Witch (trader in the Swamp): 140 coins for 5, after you beat Moder",
+      "Mushroom": "On the ground in the Meadows, Black Forest and Swamp",
+      "Mushrooms": "On the ground in the Meadows, Black Forest and Swamp",
+      "Neck Tail": "Necks, near water in the Meadows",
+      "Oat Flour": "Grind Oats in a Windmill",
+      "Oat Milk": "Make it: 5 Oats, 5 Ice",
+      "Oat Seeds": "Barrels in Abandoned Villages in the Deep North. Plant with a Cultivator to grow more",
+      "Oats": "Put Oat Seeds in a Windmill. Find the seeds in barrels in Abandoned Villages in the Deep North",
+      "Onion": "Plant Onion Seeds with a Cultivator. Find the seeds in chests in Mountain ruins and cabins",
+      "Onion Seeds": "Chests in Mountain ruins and cabins. Plant with a Cultivator",
+      "Onion Soup": "Make it: 3 Onions",
+      "Onions": "Plant Onion Seeds with a Cultivator. Find the seeds in chests in Mountain ruins and cabins",
+      "Ooze": "Blobs and Oozers in the Swamp",
+      "Poteitr": "Plant Seed Poteitr with a Cultivator. Find it in barrels in Abandoned Villages in the Deep North",
+      "Queen's Jam": "Make it: 8 Raspberries, 6 Blueberries (makes 4)",
+      "Raspberries": "Bushes in the Meadows",
+      "Raw Fish": "Cut any fish at a Food Preparation Table",
+      "Royal Jelly": "Infested Mines in the Mistlands",
+      "Sap": "Put a Sap Extractor on an Ancient Root in the Mistlands",
+      "Sausages": "Make it: 4 Entrails, 1 Boar Meat, 1 Thistle (makes 4)",
+      "Scorching Medley": "Make it: 3 Jotun Puffs, 3 Onions, 3 Fiddlehead (makes 3)",
+      "Seafarer's Herbs": "Bog Witch (trader in the Swamp): 130 coins for 5, after you beat a Serpent",
+      "Seal Blubber": "Seals on the shores of the Deep North",
+      "Seasoning of the Gourd": "Bog Witch (trader in the Swamp): 220 coins for 5, after you beat Kall Fimbulbringer",
+      "Seed Poteitr": "Barrels in Abandoned Villages in the Deep North. Plant with a Cultivator",
+      "Seeker Meat": "Seekers in the Mistlands",
+      "Serpent Meat": "Serpents in the Ocean",
+      "Smoke Puff": "On the ground in the Ashlands",
+      "Thistle": "On the ground in the Black Forest and Swamp. It glows blue at night",
+      "Turnip": "Plant Turnip Seeds with a Cultivator. Get the seeds from yellow flowers in the Swamp",
+      "Turnip Stew": "Make it: 1 Boar Meat, 3 Turnips",
+      "Turnips": "Plant Turnip Seeds with a Cultivator. Get the seeds from yellow flowers in the Swamp",
+      "Vineberry Cluster": "Ashvines on the walls of ruins in the Ashlands",
+      "Volture Egg": "Volture Nests in the Ashlands",
+      "Volture Meat": "Voltures in the Ashlands",
+      "Wolf Meat": "Wolves in the Mountain",
+      "Wolf Skewer": "Make it: 1 Wolf Meat, 2 Mushrooms, 1 Onion",
+      "Woodland Herb Blend": "Bog Witch (trader in the Swamp): 120 coins for 5, after you beat The Elder",
+      "Yggdrasil Porridge": "Make it: 4 Sap, 3 Barley, 2 Royal Jelly",
+    };
+    // Clicking an ingredient shows where to get it; the "Where to get" button opens them all.
+    const WHERE_FIND = new RegExp('(?<!\\p{L})(' + Object.keys(WHERE).sort((a, b) => b.length - a.length).join('|') + ')(?!\\p{L})', 'u');
+    let whereOpen = false;
+    try { whereOpen = localStorage.getItem('valheimWhere') === 'on'; } catch {}
+    const whereItem = (name, after = '') => `<button type="button" data-where aria-expanded="${whereOpen}" class="text-left underline decoration-dotted decoration-slate-500 underline-offset-2 hover:text-valheim-gold">${name}</button>${after}<span style="display:${whereOpen ? 'block' : 'none'}" class="mb-1 pl-2 border-l-2 border-valheim-gold/50 text-[11px] leading-snug text-sky-200">${WHERE[name]}</span>`;
+    const whereList = text => text.split(', ').map((part, i, all) => {
+      const comma = i < all.length - 1 ? ', ' : '', m = part.match(WHERE_FIND);
+      return m ? part.slice(0, m.index).replace(/ $/, '&nbsp;') + whereItem(m[1], part.slice(m.index + m[1].length) + comma) : part + comma;
+    }).join('');
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-where]');
+      if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true', text = b.nextElementSibling;
+      b.setAttribute('aria-expanded', open);
+      text.style.display = open ? 'block' : 'none';
+    });
+    const btnWhere = document.getElementById('btnWhere');
+    const paintWhere = () => {
+      btnWhere.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg border shrink-0 ' + (whereOpen ? 'bg-valheim-gold text-slate-950 border-valheim-gold' : 'bg-valheim-panel text-slate-300 border-valheim-border hover:text-white');
+      btnWhere.setAttribute('aria-pressed', whereOpen);
+    };
+    btnWhere.addEventListener('click', () => {
+      whereOpen = !whereOpen;
+      try { localStorage.setItem('valheimWhere', whereOpen ? 'on' : 'off'); } catch {}
+      paintWhere();
+      render();
+    });
+    paintWhere();
+    /* WHERE END */
+
     // App State
     let state = {
       search: '',
@@ -675,8 +801,8 @@
             <td class="px-2.5 py-1.5 text-right tabular-nums text-emerald-300">
               ${f.healing}/t
             </td>
-            <td class="px-3 py-1.5 text-slate-400 min-w-[16rem] whitespace-normal" title="${f.ingredients}">
-              ${f.ingredients}
+            <td class="px-3 py-1.5 text-slate-400 min-w-[16rem] whitespace-normal">
+              ${whereList(f.ingredients)}
             </td>
           </tr>
         `).join('');
@@ -711,8 +837,8 @@
                 <div class="text-xs font-bold ${f.eitr > 0 ? 'text-sky-300' : 'text-slate-600'}">${f.eitr > 0 ? f.eitr : '—'}</div>
               </div>
             </div>
-            <div class="text-[11px] text-slate-400" title="${f.ingredients}">
-              ${f.ingredients}
+            <div class="text-[11px] text-slate-400">
+              ${whereList(f.ingredients)}
             </div>
           </div>
         `).join('');

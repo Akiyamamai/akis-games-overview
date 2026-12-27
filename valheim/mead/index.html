@@ -67,7 +67,7 @@
       <nav aria-label="Breadcrumb" class="text-[11px] text-slate-400 leading-none"><a class="hover:text-valheim-gold underline-offset-2 hover:underline" href="../../">Aki's Games Overview</a> <span class="text-slate-600">›</span> <a class="hover:text-valheim-gold underline-offset-2 hover:underline" href="../../valheim/">Valheim</a> <span class="text-slate-600">›</span> <span class="text-slate-200">Meads</span></nav>
       <div class="flex items-center justify-between gap-2">
         <h1 class="font-nordic text-xl sm:text-2xl font-bold tracking-wide text-valheim-gold">Valheim Meads</h1>
-        <button id="btnImages" type="button">Images</button>
+        <div class="flex gap-2"><button id="btnWhere" type="button" title="Show where to get every ingredient">Where to get</button><button id="btnImages" type="button">Images</button></div>
       </div>
     </div>
 
@@ -91,7 +91,7 @@
       <ul class="list-disc pl-5 text-sm text-slate-300 flex flex-col gap-1">
         <li>You can only have one healing mead going at a time. The next one has to wait for the cooldown, even if it's a different healing mead. Stamina meads and eitr meads work the same way, except Tasty Mead, which has its own timer.</li>
         <li>Drink Poison Resistance <b class="text-slate-100">before</b> you get poisoned. It doesn't help with poison you already have.</li>
-        <li>The <b class="text-slate-100">Bog Witch</b> is a trader in the Swamp. Her ingredients are sold for coins.</li>
+        <li>The <b class="text-slate-100">Bog Witch</b> is a trader in the Swamp. Click an ingredient to see if she sells it, and for how much.</li>
       </ul>
     </section>
   </main>
@@ -121,8 +121,6 @@
       { name: 'Lightfoot Mead', type: 'Other', biome: 'Mistlands', effect: 'Jump 20% higher for 30% less stamina', items: [['Scale Hide', 2], ['Feathers', 5], ['Magecap', 5]], makes: 6, lasts: 600, wait: 600 },
       { name: 'Love Potion', type: 'Other', biome: 'Swamp', effect: 'More trolls appear, often starred', warn: 'All trolls are on alert', items: [], buy: 110, makes: 5, lasts: 300, wait: 300 },
     ];
-    // Ingredients sold by the Bog Witch: [coins, how many you get]
-    const WITCH = {"Toadstool":[85,1,"after you beat Moder"],"Fragrant Bundle":[140,5,"after you beat Moder"],"Fresh Seaweed":[75,5],"Cured Squirrel Hamstring":[80,5],"Powdered Dragon Eggshells":[120,5],"Pungent Pebbles":[125,5]};
     const ICONS = {
       'Minor Healing Mead': 'data:image/png;base64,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',
       'Frost Resistance Mead': 'data:image/png;base64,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',
@@ -156,6 +154,71 @@
       'Ashlands': 'bg-red-600/20 text-red-300 border-red-500/35',
       'Deep North': 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35'
     };
+    /* WHERE START - made by tools/update-where.mjs, change tools/item-sources.mjs instead */
+    const WHERE = {
+      "Barley": "Fuling Villages in the Plains. You can plant it in the Plains",
+      "Blood Clot": "Ticks in the Mistlands",
+      "Bloodbag": "Leeches in the Swamp",
+      "Blueberries": "Bushes in the Black Forest",
+      "Carrot": "Plant Carrot Seeds with a Cultivator. Find the seeds on the ground in the Black Forest",
+      "Cloudberries": "On the ground in the Plains",
+      "Coal": "Burn wood in a Charcoal Kiln, or overcook meat. Surtlings drop it too",
+      "Cured Squirrel Hamstring": "Bog Witch (trader in the Swamp): 80 coins for 5",
+      "Dandelion": "On the ground in the Meadows",
+      "Feathers": "Birds, chests, and sometimes chopped trees",
+      "Fragrant Bundle": "Bog Witch (trader in the Swamp): 140 coins for 5, after you beat Moder",
+      "Fresh Seaweed": "Bog Witch (trader in the Swamp): 75 coins for 5",
+      "Greydwarf Eye": "Greydwarfs in the Black Forest",
+      "Grouper": "Fishing: Plains shores, with Stingy Fishing Bait",
+      "Honey": "Your own Beehives, or by breaking wild bee nests",
+      "Jotun Puffs": "On the ground in the Mistlands. You can plant them there too",
+      "Magecap": "On the ground in the Mistlands. You can plant them there too",
+      "Mushroom": "On the ground in the Meadows, Black Forest and Swamp",
+      "Neck Tail": "Necks, near water in the Meadows",
+      "Onion": "Plant Onion Seeds with a Cultivator. Find the seeds in chests in Mountain ruins and cabins",
+      "Perch": "Fishing: Meadows and Black Forest shores, with Fishing Bait",
+      "Powdered Dragon Eggshells": "Bog Witch (trader in the Swamp): 120 coins for 5",
+      "Pungent Pebbles": "Bog Witch (trader in the Swamp): 125 coins for 5",
+      "Raspberries": "Bushes in the Meadows",
+      "Royal Jelly": "Infested Mines in the Mistlands",
+      "Sap": "Put a Sap Extractor on an Ancient Root in the Mistlands",
+      "Scale Hide": "Hares in the Mistlands",
+      "Smoke Puff": "On the ground in the Ashlands",
+      "Thistle": "On the ground in the Black Forest and Swamp. It glows blue at night",
+      "Toadstool": "Bog Witch (trader in the Swamp): 85 coins, after you beat Moder",
+      "Trollfish": "Fishing: Black Forest shores, with Mossy Fishing Bait",
+      "Vineberry Cluster": "Ashvines on the walls of ruins in the Ashlands",
+      "Yellow Mushroom": "Burial Chambers and Troll Caves in the Black Forest, Sunken Crypts in the Swamp",
+    };
+    // Clicking an ingredient shows where to get it; the "Where to get" button opens them all.
+    const WHERE_FIND = new RegExp('(?<!\\p{L})(' + Object.keys(WHERE).sort((a, b) => b.length - a.length).join('|') + ')(?!\\p{L})', 'u');
+    let whereOpen = false;
+    try { whereOpen = localStorage.getItem('valheimWhere') === 'on'; } catch {}
+    const whereItem = (name, after = '') => `<button type="button" data-where aria-expanded="${whereOpen}" class="text-left underline decoration-dotted decoration-slate-500 underline-offset-2 hover:text-valheim-gold">${name}</button>${after}<span style="display:${whereOpen ? 'block' : 'none'}" class="mb-1 pl-2 border-l-2 border-valheim-gold/50 text-[11px] leading-snug text-sky-200">${WHERE[name]}</span>`;
+    const whereList = text => text.split(', ').map((part, i, all) => {
+      const comma = i < all.length - 1 ? ', ' : '', m = part.match(WHERE_FIND);
+      return m ? part.slice(0, m.index).replace(/ $/, '&nbsp;') + whereItem(m[1], part.slice(m.index + m[1].length) + comma) : part + comma;
+    }).join('');
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-where]');
+      if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true', text = b.nextElementSibling;
+      b.setAttribute('aria-expanded', open);
+      text.style.display = open ? 'block' : 'none';
+    });
+    const btnWhere = document.getElementById('btnWhere');
+    const paintWhere = () => {
+      btnWhere.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg border shrink-0 ' + (whereOpen ? 'bg-valheim-gold text-slate-950 border-valheim-gold' : 'bg-valheim-panel text-slate-300 border-valheim-border hover:text-white');
+      btnWhere.setAttribute('aria-pressed', whereOpen);
+    };
+    btnWhere.addEventListener('click', () => {
+      whereOpen = !whereOpen;
+      try { localStorage.setItem('valheimWhere', whereOpen ? 'on' : 'off'); } catch {}
+      paintWhere();
+      render();
+    });
+    paintWhere();
+    /* WHERE END */
     const TYPES = ['Resistance', 'Healing', 'Stamina', 'Eitr', 'Other'];
     const $ = id => document.getElementById(id);
     const load = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -169,7 +232,7 @@
         <div><h4 class="font-semibold text-sm text-slate-100">${m.name}</h4><span class="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] rounded border whitespace-nowrap ${BIOME_BADGE[m.biome]}">${m.biome}</span></div></div>
       <p class="text-sm text-emerald-300">${m.effect}</p>
       ${m.warn ? `<p class="text-rose-300">${m.warn}</p>` : ''}
-      <div class="rounded bg-valheim-bg/70 p-2">${m.buy ? `<b class="text-valheim-gold">Can't be brewed</b><span class="block text-slate-300">Bog Witch: ${m.buy} coins for ${m.makes}</span>` : `<ul class="flex flex-col gap-0.5">${m.items.map(([n, a]) => `<li><b class="text-valheim-gold">${a}</b> <span class="text-slate-200">${n}</span>${WITCH[n] ? `<span class="block pl-4 text-slate-400">Bog Witch: ${WITCH[n][0]} coins${WITCH[n][1] > 1 ? ` for ${WITCH[n][1]}` : ''}${WITCH[n][2] ? `, ${WITCH[n][2]}` : ''}</span>` : ''}</li>`).join('')}</ul>`}</div>
+      <div class="rounded bg-valheim-bg/70 p-2">${m.buy ? `<b class="text-valheim-gold">Can't be brewed</b><span class="block text-slate-300">Bog Witch: ${m.buy} coins for ${m.makes}</span>` : `<ul class="flex flex-col gap-0.5">${m.items.map(([n, a]) => `<li><b class="text-valheim-gold">${a}</b> ${whereItem(n)}</li>`).join('')}</ul>`}</div>
       <p class="text-slate-400">${m.buy ? '' : `Makes <b class="text-slate-200">${m.makes}</b> · `}Lasts <b class="text-slate-200">${time(m.lasts)}</b> · Drink again after <b class="text-slate-200">${time(m.wait)}</b></p></li>`;
 
     function render() {
