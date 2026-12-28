@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Valheim boats, carts and portals: what they cost, how much they carry, and what can not go through a portal." />
+  <title>Valheim Boats, Carts &amp; Portals - Aki's Games Overview</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel for subtle Nordic header accents -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            nordic: ['Cinzel', 'serif'],
+          },
+          colors: {
+            valheim: {
+              bg: '#0f1216',
+              panel: '#171c22',
+              row: '#1c222a',
+              hover: '#242c37',
+              border: '#2c3542',
+              gold: '#e0a94d',
+              goldDim: '#a67b35',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for high-density data view */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1216;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c3542;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .sort-icon {
+      display: inline-block;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    th.active-sort .sort-icon {
+      color: #e0a94d;
+      opacity: 1 !important;
+    }
+  </style>
+</head>
+<body class="bg-valheim-bg text-slate-200 font-sans antialiased min-h-screen flex flex-col">
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 py-4 flex flex-col gap-6">
+    <div class="flex flex-col gap-2">
+      <nav aria-label="Breadcrumb" class="text-[11px] text-slate-400 leading-none"><a class="hover:text-valheim-gold underline-offset-2 hover:underline" href="../../">Aki's Games Overview</a> <span class="text-slate-600">›</span> <a class="hover:text-valheim-gold underline-offset-2 hover:underline" href="../../valheim/">Valheim</a> <span class="text-slate-600">›</span> <span class="text-slate-200">Boats, Carts &amp; Portals</span></nav>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="font-nordic text-xl sm:text-2xl font-bold tracking-wide text-valheim-gold">Valheim Boats, Carts &amp; Portals</h1>
+        <div class="flex gap-2"><button id="btnWhere" type="button" title="Show where to get every ingredient">Where to get</button><button id="btnImages" type="button">Images</button></div>
+      </div>
+    </div>
+
+    <nav aria-label="On this page" class="flex flex-wrap gap-x-4 gap-y-1 text-sm -mb-2">
+      <a class="text-valheim-gold underline underline-offset-2 hover:text-white" href="#boats">Boats</a>
+      <a class="text-valheim-gold underline underline-offset-2 hover:text-white" href="#sailing">How to sail</a>
+      <a class="text-valheim-gold underline underline-offset-2 hover:text-white" href="#land">Carts and portals</a>
+      <a class="text-valheim-gold underline underline-offset-2 hover:text-white" href="#banned">What can't go through</a>
+    </nav>
+
+    <section id="boats" class="flex flex-col gap-2 scroll-mt-4">
+      <h2 class="font-nordic text-base font-bold text-valheim-gold">Boats</h2>
+      <p class="text-sm text-slate-300">Build them on the shore, near a Workbench.</p>
+      <ul id="boatList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></ul>
+    </section>
+
+    <section id="sailing" class="flex flex-col gap-2 scroll-mt-4">
+      <h2 class="font-nordic text-base font-bold text-valheim-gold">How to sail</h2>
+      <ul class="list-disc pl-5 text-sm text-slate-300 flex flex-col gap-1">
+        <li>Climb on and use the rudder. Forward goes from <b class="text-slate-100">rowing</b> to <b class="text-slate-100">half sail</b> to <b class="text-slate-100">full sail</b>. Back does the opposite.</li>
+        <li>Look at the wind sign by the small map. Wind from <b class="text-slate-100">behind or the side</b> is about equally fast. Straight against the wind the sail does nothing, so row or zigzag.</li>
+        <li><b class="text-slate-100">Moder's power</b> always gives you wind from behind. How to use it is on the <a class="underline hover:text-valheim-gold" href="../../valheim/powers/">Boss Powers page</a>.</li>
+        <li>In a storm, sail <b class="text-slate-100">straight into the waves</b> and not at full sail.</li>
+        <li>Boats stop hard on rocks. Take the sail down before you reach the shore, and row the last bit.</li>
+        <li>You can't take a boat apart. If it breaks, its parts float for a moment and then sink, so grab them fast. Your cargo stays in a floating crate.</li>
+        <li>Greydwarfs and other monsters break a boat they can see. Leave it a bit off the shore.</li>
+      </ul>
+    </section>
+
+    <section id="land" class="flex flex-col gap-2 scroll-mt-4">
+      <h2 class="font-nordic text-base font-bold text-valheim-gold">Carts and portals</h2>
+      <ul id="landList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></ul>
+      <ul class="list-disc pl-5 text-sm text-slate-300 flex flex-col gap-1">
+        <li><b class="text-slate-100">How to link portals:</b> build two and give both the same name, up to 10 letters. Capitals count: “Home” and “home” don't link.</li>
+        <li>A name links <b class="text-slate-100">two</b> portals only. For a third one, use a new name.</li>
+        <li>You can go through while carrying too much, so portals are great for Wood and Stone.</li>
+        <li>A portal needs a Workbench nearby only while you build it.</li>
+      </ul>
+    </section>
+
+    <section id="banned" class="flex flex-col gap-2 scroll-mt-4">
+      <h2 class="font-nordic text-base font-bold text-valheim-gold">What can't go through a normal portal</h2>
+      <ul class="list-disc pl-5 text-sm text-slate-300 flex flex-col gap-1">
+        <li><b class="text-slate-100">All ore, scrap and metal:</b> Copper, Tin, Bronze, Iron, Silver, Black Metal, Flametal, Bloodgold, Petrified Tissue</li>
+        <li><b class="text-slate-100">Quest things:</b> Dragon Eggs and Hildir's chests</li>
+        <li><b class="text-slate-100">Machine parts:</b> Mechanical Springs, Dvergr Extractors, Charred Cogwheels and Iron Pits</li>
+        <li><b class="text-slate-100">Tame animals.</b> They have to walk or sail</li>
+      </ul>
+      <p class="text-sm text-slate-300">Finished things are fine: metal weapons, armor and nails go through. So make your gear first, then travel.</p>
+      <p class="text-sm text-slate-300">Don't like this rule? When you pick a world, open World Modifiers and set Portals so that everything can go through.</p>
+    </section>
+  </main>
+  <footer class="max-w-[1600px] w-full mx-auto px-4 py-2 text-[11px] text-slate-500 border-t border-valheim-border/40">Made by Akiyamamai • Updated 29 Dec 2026 • Data from the <a class="underline hover:text-slate-300" href="https://valheim.weirdgloop.org/w/Valheim_Wiki">Valheim Wiki</a> (<a class="underline hover:text-slate-300" href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>) • Images © Iron Gate • Unofficial fan page, not affiliated with Iron Gate</footer>
+  <script>
+    // speed = top speed in strong wind, row = without wind, in meters per second.
+    const BOATS = [
+      { name: 'Raft', biome: 'Meadows', use: 'Very slow. Only good for crossing a bit of water', mats: '20 Wood, 6 Leather Scraps, 6 Resin', health: 300, slots: 0, seats: 'You only', speed: 3, row: 1.6 },
+      { name: 'Karve', biome: 'Black Forest', use: 'The first real boat, and easy to steer', mats: '30 Finewood, 10 Deer Hide, 20 Resin, 80 Bronze Nails', health: 500, slots: 4, seats: 'You and 2 more', speed: 7.4, row: 3.2, note: 'With the wind behind you it can outrun a Serpent. It can tip over in a storm, so take down half the sail.' },
+      { name: 'Longship', biome: 'Swamp', use: 'The fastest boat, with room for a lot of ore', mats: '40 Finewood, 10 Deer Hide, 40 Ancient Bark, 100 Iron Nails', health: 1000, slots: 18, seats: 'You and 4 more', speed: 9.5, row: 3.2, note: 'Needs a lot of room to turn: 60 meters at full speed.' },
+      { name: 'Drakkar', biome: 'Mistlands', use: 'The only boat that survives the boiling water of the Ashlands', mats: '50 Finewood, 25 Yggdrasil Wood, 30 Ceramic Plate, 100 Iron Nails', health: 3000, slots: 32, seats: 'You and 17 more', speed: 8.8, row: 2.5, note: 'For Ceramic Plates you need an Artisan Press, so beat The Queen first. It turns slowly.' },
+    ];
+    const LAND = [
+      { name: 'Cart', biome: 'Black Forest', near: 'Workbench', use: 'Holds 18 stacks. You pull it yourself', mats: '20 Wood, 10 Bronze Nails', note: 'The heavier it is, the slower you go, most of all uphill. Flatten a path with a Hoe first. Let go on a slope and it rolls away.' },
+      { name: 'Portal', biome: 'Black Forest', near: 'Workbench', use: 'Takes you to another portal with the same name', mats: '20 Finewood, 10 Greydwarf Eye, 2 Surtling Core', note: 'You can carry everything for a portal through a portal. Take a set with you when you explore, and you always have a way home.' },
+      { name: 'Portal Stone', biome: 'Ashlands', near: 'Stonecutter', use: 'Like a Portal, but ore and metal can go through too', mats: '30 Grausten, 10 Greydwarf Eye, 2 Molten Core', note: 'The one you step into decides. To carry metal both ways, you need a Portal Stone at both ends.' },
+    ];
+    const ICONS = {
+      "Raft": 'data:image/png;base64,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',
+      "Karve": 'data:image/png;base64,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',
+      "Longship": 'data:image/png;base64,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',
+      "Drakkar": 'data:image/png;base64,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',
+      "Cart": 'data:image/png;base64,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',
+      "Portal": 'data:image/png;base64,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',
+      "Portal Stone": 'data:image/png;base64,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',
+    };
+    const BIOME_BADGE = {
+      'Meadows': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      'Black Forest': 'bg-teal-600/20 text-teal-300 border-teal-500/30',
+      'Swamp': 'bg-lime-700/25 text-lime-300 border-lime-600/35',
+      'Mountain': 'bg-slate-400/15 text-slate-200 border-slate-400/35',
+      'Plains': 'bg-amber-600/20 text-amber-300 border-amber-500/35',
+      'Mistlands': 'bg-purple-500/20 text-purple-300 border-purple-500/35',
+      'Ashlands': 'bg-red-600/20 text-red-300 border-red-500/35',
+      'Deep North': 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35'
+    };
+    /* WHERE START - made by tools/update-where.mjs, change tools/item-sources.mjs instead */
+    const WHERE = {
+      "Ancient Bark": "Chop Ancient Trees in the Swamp",
+      "Bronze Nails": "Forge: 1 Bronze makes 20",
+      "Ceramic Plate": "Level 2 Artisan Table: 5 Black Marble makes 5",
+      "Deer Hide": "Deer in the Meadows and Black Forest",
+      "Finewood": "Chop Birch and Oak trees (Meadows, Plains)",
+      "Grausten": "Break ruins and rocks in the Ashlands",
+      "Greydwarf Eye": "Greydwarfs in the Black Forest",
+      "Iron Nails": "Forge: 1 Iron makes 10",
+      "Leather Scraps": "Boars, or Muddy Scrap Piles in the Swamp",
+      "Molten Core": "Charred Fortresses and Putrid Holes in the Ashlands",
+      "Resin": "Dropped by Greylings and Greydwarfs, sometimes by chopped trees",
+      "Surtling Core": "Burial Chambers in the Black Forest, or Surtlings in the Swamp",
+      "Wood": "Chop any tree, or pick up branches from the ground",
+      "Yggdrasil Wood": "Chop Yggdrasil Shoots in the Mistlands with a Black Metal Axe or better",
+    };
+    // Clicking an ingredient shows where to get it; the "Where to get" button opens them all.
+    const WHERE_FIND = new RegExp('(?<!\\p{L})(' + Object.keys(WHERE).sort((a, b) => b.length - a.length).join('|') + ')(?!\\p{L})', 'u');
+    let whereOpen = false;
+    try { whereOpen = localStorage.getItem('valheimWhere') === 'on'; } catch {}
+    const whereItem = (name, after = '') => `<button type="button" data-where aria-expanded="${whereOpen}" class="text-left underline decoration-dotted decoration-slate-500 underline-offset-2 hover:text-valheim-gold">${name}</button>${after}<span style="display:${whereOpen ? 'block' : 'none'}" class="mb-1 pl-2 border-l-2 border-valheim-gold/50 text-[11px] leading-snug text-sky-200">${WHERE[name]}</span>`;
+    const whereList = text => text.split(', ').map((part, i, all) => {
+      const comma = i < all.length - 1 ? ', ' : '', m = part.match(WHERE_FIND);
+      return m ? part.slice(0, m.index).replace(/ $/, '&nbsp;') + whereItem(m[1], part.slice(m.index + m[1].length) + comma) : part + comma;
+    }).join('');
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-where]');
+      if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true', text = b.nextElementSibling;
+      b.setAttribute('aria-expanded', open);
+      text.style.display = open ? 'block' : 'none';
+    });
+    const btnWhere = document.getElementById('btnWhere');
+    const paintWhere = () => {
+      btnWhere.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg border shrink-0 ' + (whereOpen ? 'bg-valheim-gold text-slate-950 border-valheim-gold' : 'bg-valheim-panel text-slate-300 border-valheim-border hover:text-white');
+      btnWhere.setAttribute('aria-pressed', whereOpen);
+    };
+    btnWhere.addEventListener('click', () => {
+      whereOpen = !whereOpen;
+      try { localStorage.setItem('valheimWhere', whereOpen ? 'on' : 'off'); } catch {}
+      paintWhere();
+      render();
+    });
+    paintWhere();
+    /* WHERE END */
+    const $ = id => document.getElementById(id);
+    const load = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+    let images = load('valheimTravelImages', 'on') === 'on';
+    const ON = 'bg-valheim-gold text-slate-950 border-valheim-gold', OFF = 'bg-valheim-panel text-slate-300 border-valheim-border hover:text-white';
+    const CARD = 'rounded-lg border border-valheim-border bg-valheim-panel p-3 flex flex-col gap-2 text-xs';
+    const badge = b => `<span class="inline-block px-1.5 py-0.5 text-[10px] rounded border whitespace-nowrap ${BIOME_BADGE[b]}">${b}</span>`;
+    const pic = (n, size) => images && ICONS[n] ? `<img src="${ICONS[n]}" alt="" class="${size} object-contain shrink-0" />` : '';
+    const row = (label, value) => value ? `<div><dt class="text-slate-400">${label}</dt><dd class="text-slate-200">${value}</dd></div>` : '';
+    const cardTop = (name, under, biome, img = name) => `<div class="flex items-center gap-2.5">${pic(img, 'w-12 h-12')}<div class="flex-1 min-w-0"><h3 class="font-semibold text-sm text-slate-100">${name}</h3><p class="text-slate-300">${under}</p></div>${biome ? `<span class="self-start">${badge(biome)}</span>` : ''}</div>`;
+    const mats = (s, near) => `<div class="rounded bg-valheim-bg/70 p-2"><p class="text-slate-400 mb-0.5">Build it${near ? ' near a ' + near : ''}</p><p class="text-slate-200">${whereList(s.mats)}</p></div>`;
+    const note = s => s.note ? `<p class="text-slate-300">${s.note}</p>` : '';
+    const boat = s => `<li class="${CARD}">${cardTop(s.name, s.use, s.biome)}
+      <dl class="grid grid-cols-3 gap-x-3 gap-y-1.5">${row('Carries', s.slots ? s.slots + ' stacks' : 'Nothing')}${row('Room for', s.seats)}${row('Health', s.health)}
+      <div class="col-span-3"><dt class="text-slate-400">Top speed</dt><dd><span class="block h-2 my-1 rounded bg-valheim-gold" style="width:${s.speed * 10}%"></span><span class="text-slate-200">${s.speed} meters a second, rowing ${s.row}</span></dd></div></dl>
+      ${mats(s)}${note(s)}</li>`;
+    function render() {
+      $('btnImages').className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg border shrink-0 ' + (images ? ON : OFF);
+      $('btnImages').setAttribute('aria-pressed', images);
+      $('boatList').innerHTML = BOATS.map(boat).join('');
+      $('landList').innerHTML = LAND.map(s => `<li class="${CARD}">${cardTop(s.name, s.use, s.biome)}${mats(s, s.near)}${note(s)}</li>`).join('');
+    }
+    $('btnImages').onclick = () => { images = !images; save('valheimTravelImages', images ? 'on' : 'off'); render(); };
+    render();
+  </script>
+</body>
+</html>
