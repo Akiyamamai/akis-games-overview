@@ -959,6 +959,39 @@
     $('btnImages').onclick = () => { state.images = !state.images; save('valheimGearImages', state.images ? 'on' : 'off'); render(); };
     $('btnView').onclick = () => { state.view = state.view === 'table' ? 'cards' : 'table'; save('valheimGearView', state.view); render(); };
     render();
+    /* FIND START - made by tools/update-search.mjs */
+    // The search on the Valheim page links here with #item=Name (jump to it) or #uses=Name (fill in the search box)
+    (() => {
+      const m = location.hash.match(/^#(item|uses)=(.+)/);
+      if (!m) return;
+      let name;
+      try { name = decodeURIComponent(m[2]); } catch { return; }
+      state.group = 'All'; render();
+      if (m[1] === 'uses') {
+        const box = document.querySelector('#search, #searchInput');
+        if (box) { box.value = name; box.dispatchEvent(new Event('input', { bubbles: true })); }
+        return;
+      }
+      const own = el => [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim().replace(/^\d+\. |^“|”$/g, '');
+      const find = () => ['h2, h3, h4', 'main span, main td, main b'].flatMap(s => [...document.querySelectorAll(s)]).find(el => own(el) === name && el.getClientRects().length);
+      let moved = false;
+      const go = () => {
+        const el = find();
+        if (!el || moved) return;
+        const box = el.closest('tr, details, li') ?? el;
+        if (box.tagName === 'DETAILS') box.open = true;
+        box.style.outline = '2px solid #e0a94d';
+        box.style.outlineOffset = box.tagName === 'TR' ? '-2px' : '2px';
+        // The name column stays in place on phones and would cover the outline
+        if (box.tagName === 'TR') for (const c of box.cells) c.style.boxShadow = 'inset 0 2px #e0a94d, inset 0 -2px #e0a94d';
+        box.scrollIntoView({ block: box.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
+      };
+      for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(t, () => moved = true, { once: true, passive: true });
+      go();
+      // The page can still shift while its styles and fonts load
+      addEventListener('load', () => { go(); setTimeout(go, 300); setTimeout(go, 1000); });
+    })();
+    /* FIND END */
   </script>
 </body>
 </html>
